@@ -1,9 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Crosshair,
   Flame,
   Layers,
   Maximize2,
+  Minimize2,
   PackageCheck,
   ZoomIn,
   ZoomOut,
@@ -31,6 +33,7 @@ interface AreaCoord {
   h: number;
   cx: number;
   cy: number;
+  row: 0 | 1;
 }
 
 const STAGE_WIDTH = 1320;
@@ -52,6 +55,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [focusedAreaId, setFocusedAreaId] = useState<string | null>(null);
   const [highlightedTypeId, setHighlightedTypeId] = useState<string | null>(null);
+  const [compactAreas, setCompactAreas] = useState<Set<string>>(() => new Set());
   const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
 
@@ -59,6 +63,27 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
     () => [...snapshot.areas].sort((a, b) => a.area.routeStep - b.area.routeStep),
     [snapshot.areas]
   );
+
+  const allCompact =
+    sortedAreas.length > 0 && sortedAreas.every((a) => compactAreas.has(a.area.areaId));
+  const allDetailed = compactAreas.size === 0;
+
+  const setWholeShopCompact = (compact: boolean) => {
+    if (compact) {
+      setCompactAreas(new Set(sortedAreas.map((a) => a.area.areaId)));
+    } else {
+      setCompactAreas(new Set());
+    }
+  };
+
+  const toggleAreaCompact = (areaId: string) => {
+    setCompactAreas((prev) => {
+      const next = new Set(prev);
+      if (next.has(areaId)) next.delete(areaId);
+      else next.add(areaId);
+      return next;
+    });
+  };
 
   const allTypeIds = useMemo(
     () => index.dataset.partTypes.map((pt) => pt.id),
@@ -69,31 +94,54 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
   const areaCoords = useMemo(() => {
     const map = new Map<string, AreaCoord>();
     const count = sortedAreas.length;
-    // Arrange in an ergonomic U-flow / staggered line so bypass arcs are crystal clear:
-    // Row 1 (y=48): steps 1..4 (Токарная, Фрезерная, Термообработка, Слесарная)
-    // Row 2 (y=364): steps 5..7 (Испытательная, Контроль, Склад ГП)
-    const topCount = Math.min(4, Math.ceil(count / 2) + (count === 7 ? 0 : 0));
-    const cardW = 286;
-    const cardH = 242;
+    const topCount = Math.min(4, Math.ceil(count / 2));
+    const slotW = 286;
+    const slotH = 242;
+    const compactW = 248;
+    const compactH = 132;
     const gapX = 36;
+    const row1BaseY = allCompact ? 76 : 52;
+    const row2BaseY = allCompact ? 298 : 368;
 
     sortedAreas.forEach((aSnap, idx) => {
+      const isCompact = compactAreas.has(aSnap.area.areaId);
+      const w = isCompact ? compactW : slotW;
+      const h = isCompact ? compactH : slotH;
+
       if (idx < topCount) {
-        const x = 34 + idx * (cardW + gapX);
-        const y = 52;
-        map.set(aSnap.area.areaId, { x, y, w: cardW, h: cardH, cx: x + cardW / 2, cy: y + cardH / 2 });
+        const cellX = 34 + idx * (slotW + gapX);
+        const x = cellX + (slotW - w) / 2;
+        const y = allCompact ? row1BaseY : row1BaseY + (slotH - h) / 2;
+        map.set(aSnap.area.areaId, {
+          x,
+          y,
+          w,
+          h,
+          cx: x + w / 2,
+          cy: y + h / 2,
+          row: 0,
+        });
       } else {
         const bottomIdx = idx - topCount;
         const bottomCount = count - topCount;
-        const totalBottomW = bottomCount * cardW + Math.max(0, bottomCount - 1) * gapX;
+        const totalBottomW = bottomCount * slotW + Math.max(0, bottomCount - 1) * gapX;
         const startX = Math.max(34, (STAGE_WIDTH - totalBottomW) / 2);
-        const x = startX + bottomIdx * (cardW + gapX);
-        const y = 368;
-        map.set(aSnap.area.areaId, { x, y, w: cardW, h: cardH, cx: x + cardW / 2, cy: y + cardH / 2 });
+        const cellX = startX + bottomIdx * (slotW + gapX);
+        const x = cellX + (slotW - w) / 2;
+        const y = allCompact ? row2BaseY : row2BaseY + (slotH - h) / 2;
+        map.set(aSnap.area.areaId, {
+          x,
+          y,
+          w,
+          h,
+          cx: x + w / 2,
+          cy: y + h / 2,
+          row: 1,
+        });
       }
     });
     return map;
-  }, [sortedAreas]);
+  }, [sortedAreas, compactAreas, allCompact]);
 
   const selectedPart = selectedPartId ? snapshot.partsById.get(selectedPartId) ?? null : null;
   const activeRouteTypeId = selectedPart?.typeId ?? (filterTypeId !== 'all' ? filterTypeId : highlightedTypeId);
@@ -122,7 +170,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
         const isBypass = toStep - fromStep > 1;
 
         let d = '';
-        const sameRow = Math.abs(from.y - to.y) < 20;
+        const sameRow = from.row === to.row;
         if (sameRow && !isBypass) {
           const x1 = from.x + from.w;
           const y1 = from.cy + offsetY;
@@ -135,11 +183,12 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
           const y1 = from.y;
           const x2 = to.cx + offsetY * 1.4;
           const y2 = to.y;
-          const archY = from.y - 30 - ptIdx * 7;
+          const topBound = Math.min(from.y, to.y);
+          const archY = Math.max(22, topBound - 26 - ptIdx * 7);
           d = `M ${x1} ${y1} L ${x1} ${archY} L ${x2} ${archY} L ${x2} ${y2}`;
         } else {
-          // Cross-row routing through central bus corridor (y ~ 328)
-          const corridorY = 322 + offsetY;
+          // Cross-row routing through central bus corridor
+          const corridorY = (allCompact ? 252 : 322) + offsetY;
           const x1 = from.cx + offsetY * 1.2;
           const y1 = from.y + from.h;
           const x2 = to.cx + offsetY * 1.2;
@@ -152,7 +201,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
 
       return { partType: pt, style, segments };
     });
-  }, [index.dataset.partTypes, index.areasById, allTypeIds, areaCoords]);
+  }, [index.dataset.partTypes, index.areasById, allTypeIds, areaCoords, allCompact]);
 
   const focusOnArea = (areaId: string, targetZoom = 1.65) => {
     const coord = areaCoords.get(areaId);
@@ -296,6 +345,42 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {/* Whole-Shop Detailed vs Compact Density Switcher */}
+          <div className="flex items-center gap-1.5 ml-2 pl-2 border-l border-slate-800">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              Вид участков:
+            </span>
+            <div className="flex items-center border border-slate-800 bg-[#07090F]">
+              <button
+                type="button"
+                onClick={() => setWholeShopCompact(false)}
+                className={`px-2.5 py-1 text-xs font-mono transition-colors ${
+                  allDetailed
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Подробно
+              </button>
+              <button
+                type="button"
+                onClick={() => setWholeShopCompact(true)}
+                className={`px-2.5 py-1 text-xs font-mono border-l border-slate-800 transition-colors ${
+                  allCompact
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Сжато (весь цех)
+              </button>
+            </div>
+            {!allCompact && !allDetailed && (
+              <span className="text-[10px] font-mono text-cyan-300/90 tabular-nums">
+                сжато: {compactAreas.size}/{sortedAreas.length}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Route Topology Legend (Interactive hover to isolate part type route) */}
@@ -383,7 +468,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
             </text>
             <text
               x={38}
-              y={312}
+              y={allCompact ? 242 : 312}
               fill="#475569"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
@@ -461,6 +546,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
                 key={areaSnap.area.areaId}
                 areaSnap={areaSnap}
                 coord={coord}
+                isCompact={compactAreas.has(areaSnap.area.areaId)}
                 allTypeIds={allTypeIds}
                 selectedPartId={selectedPartId}
                 selectedMachineId={selectedMachineId}
@@ -479,6 +565,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
                   focusOnArea(areaSnap.area.areaId, Math.max(zoom, 1.85));
                 }}
                 onFocusArea={() => focusOnArea(areaSnap.area.areaId, 1.7)}
+                onToggleCompact={() => toggleAreaCompact(areaSnap.area.areaId)}
               />
             );
           })}
@@ -533,6 +620,7 @@ export const SpatialBlueprintView: React.FC<SpatialBlueprintViewProps> = ({
 interface AreaStationCardProps {
   areaSnap: AreaSnapshot;
   coord: AreaCoord;
+  isCompact: boolean;
   allTypeIds: string[];
   selectedPartId: string | null;
   selectedMachineId: string | null;
@@ -542,11 +630,115 @@ interface AreaStationCardProps {
   onSelectPart: (partId: string) => void;
   onSelectMachine: (machineId: string) => void;
   onFocusArea: () => void;
+  onToggleCompact: () => void;
 }
+
+interface CircularPartRingProps {
+  busy: boolean;
+  progress: number;
+  ringColor: string;
+  coreColor: string;
+  centerLabel: string;
+  subLabel?: string;
+  title: string;
+  selected?: boolean;
+  size?: number;
+  onClick?: () => void;
+}
+
+const CircularPartRing: React.FC<CircularPartRingProps> = ({
+  busy,
+  progress,
+  ringColor,
+  coreColor,
+  centerLabel,
+  subLabel,
+  title,
+  selected = false,
+  size = 52,
+  onClick,
+}) => {
+  const strokeWidth = 4;
+  const r = (size - strokeWidth * 2) / 2;
+  const circumference = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(1, progress));
+  const dashOffset = circumference * (1 - clamped);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`group relative flex flex-col items-center justify-center transition-transform hover:scale-105 ${
+        onClick ? 'cursor-pointer' : 'cursor-default'
+      }`}
+    >
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90">
+          {/* Background track ring */}
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill={busy ? `${coreColor}22` : '#070A12'}
+            stroke={busy ? '#1e293b' : '#334155'}
+            strokeWidth={busy ? strokeWidth : 1.5}
+            strokeDasharray={busy ? undefined : '3 3'}
+          />
+          {/* Progress arc showing % of operation completed */}
+          {busy && (
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              fill="none"
+              stroke={ringColor}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+              style={{ transition: 'stroke-dashoffset 140ms linear' }}
+            />
+          )}
+          {/* Inner active part dot */}
+          {busy && (
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r - 6}
+              fill={coreColor}
+              fillOpacity={0.28}
+              stroke={selected ? '#ffffff' : coreColor}
+              strokeWidth={selected ? 1.8 : 1}
+            />
+          )}
+        </svg>
+
+        {/* Center crisp readout */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <span
+            className={`font-mono font-bold tabular-nums leading-none ${
+              size <= 44 ? 'text-[10px]' : 'text-[11px]'
+            } ${busy ? 'text-white' : 'text-slate-600'}`}
+          >
+            {centerLabel}
+          </span>
+        </div>
+      </div>
+
+      {subLabel && (
+        <span className="mt-0.5 text-[9px] font-mono text-slate-400 truncate max-w-[66px]">
+          {subLabel}
+        </span>
+      )}
+    </button>
+  );
+};
 
 const AreaStationCard: React.FC<AreaStationCardProps> = ({
   areaSnap,
   coord,
+  isCompact,
   allTypeIds,
   selectedPartId,
   selectedMachineId,
@@ -556,6 +748,7 @@ const AreaStationCard: React.FC<AreaStationCardProps> = ({
   onSelectPart,
   onSelectMachine,
   onFocusArea,
+  onToggleCompact,
 }) => {
   const { area } = areaSnap;
   const isWarehouse = area.role === 'warehouse';
@@ -567,6 +760,218 @@ const AreaStationCard: React.FC<AreaStationCardProps> = ({
   const visibleQueue = areaSnap.queuedParts.filter(partMatchesFilter);
   const visibleStock = areaSnap.stockParts.filter(partMatchesFilter);
   const visiblePickedUp = areaSnap.pickedUpParts.filter(partMatchesFilter);
+  const isAreaBusy = isWarehouse
+    ? visibleStock.length > 0
+    : areaSnap.machines.some((m) => m.busy);
+
+  if (isCompact) {
+    const isChargeArea = area.machineClass === 'charge';
+    const busyCount = areaSnap.machines.filter((m) => m.busy).length;
+
+    return (
+      <div
+        style={{
+          left: coord.x,
+          top: coord.y,
+          width: coord.w,
+          height: coord.h,
+        }}
+        className={`absolute flex flex-col bg-[#0D121F]/96 border transition-all ${borderClass} ${
+          !isInHighlightedRoute ? 'opacity-40' : 'opacity-100'
+        }`}
+      >
+        {/* Subtle Thermal Wash in Compact Mode */}
+        {showHeatmap && areaSnap.heatIntensity > 0.25 && (
+          <div
+            className={`absolute inset-0 pointer-events-none ${
+              areaSnap.isBottleneck ? 'animate-heat-aura' : ''
+            }`}
+            style={{
+              background: `radial-gradient(circle at 82% 20%, ${heatHex}28, transparent 72%)`,
+            }}
+          />
+        )}
+
+        {/* Compact Header: Name + Occupied/Free state + Expand button */}
+        <div className="relative z-10 flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-slate-800/90 bg-[#101726]">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-mono text-[10px] text-slate-500">0{area.routeStep}</span>
+            <h3 className="text-[11px] font-semibold text-slate-100 truncate">{area.areaName}</h3>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className={`text-[10px] font-mono font-semibold ${
+                isWarehouse
+                  ? 'text-sky-300'
+                  : isAreaBusy
+                    ? isChargeArea
+                      ? 'text-orange-300'
+                      : 'text-cyan-300'
+                    : 'text-slate-500'
+              }`}
+            >
+              {isWarehouse
+                ? '◆ Склад'
+                : isAreaBusy
+                  ? areaSnap.machines.length > 1
+                    ? `● ${busyCount}/${areaSnap.machines.length}`
+                    : '● Занят'
+                  : '○ Свободен'}
+            </span>
+            <button
+              type="button"
+              onClick={onToggleCompact}
+              title="Развернуть участок подробно"
+              className="p-0.5 text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition-colors"
+            >
+              <Maximize2 className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+
+        {/* Compact Body: Input Queue Counter + Circular Operation Progress Ring(s) */}
+        <div className="relative z-10 flex-1 px-3 py-2 flex items-center justify-between gap-2">
+          {isWarehouse ? (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  visibleStock[0] ? onSelectPart(visibleStock[0].partId) : onToggleCompact()
+                }
+                className="flex flex-col items-start text-left hover:opacity-90"
+                title="Детали на складе ГП (ожидают отгрузки +360м)"
+              >
+                <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500">
+                  На складе
+                </span>
+                <span className="text-2xl font-mono font-bold tabular-nums text-sky-300 leading-tight">
+                  {visibleStock.length}
+                </span>
+                <span className="text-[9px] font-mono text-slate-500 tabular-nums">
+                  отгруж. {visiblePickedUp.length}
+                </span>
+              </button>
+
+              <CircularPartRing
+                busy={visibleStock.length > 0 || visiblePickedUp.length > 0}
+                progress={
+                  visibleStock.length + visiblePickedUp.length > 0
+                    ? visiblePickedUp.length / (visibleStock.length + visiblePickedUp.length)
+                    : 0
+                }
+                ringColor="#38bdf8"
+                coreColor="#38bdf8"
+                centerLabel={`${visibleStock.length + visiblePickedUp.length}`}
+                subLabel="всего ГП"
+                title={`Склад ГП: на складе ${visibleStock.length}, отгружено ${visiblePickedUp.length}`}
+                size={56}
+                onClick={onToggleCompact}
+              />
+            </>
+          ) : (
+            <>
+              {/* Input Waiting Counter */}
+              <button
+                type="button"
+                onClick={() =>
+                  visibleQueue[0] ? onSelectPart(visibleQueue[0].partId) : onToggleCompact()
+                }
+                title={
+                  visibleQueue.length > 0
+                    ? `На входе ждут ${visibleQueue.length} дет. (клик — открыть маршрутную карту первой детали)`
+                    : 'Очередь на входе пуста'
+                }
+                className={`flex flex-col items-center justify-center px-2.5 py-1.5 border min-w-[74px] transition-colors ${
+                  visibleQueue.length > 0
+                    ? areaSnap.isBottleneck
+                      ? 'border-orange-500/70 bg-orange-500/12 hover:border-orange-400'
+                      : 'border-amber-500/55 bg-amber-500/10 hover:border-amber-300'
+                    : 'border-slate-800/90 bg-[#080B12] hover:border-slate-700'
+                }`}
+              >
+                <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400">
+                  На входе
+                </span>
+                <span
+                  className={`text-xl font-mono font-bold tabular-nums leading-tight mt-0.5 ${
+                    visibleQueue.length > 0
+                      ? areaSnap.isBottleneck
+                        ? 'text-orange-300'
+                        : 'text-amber-300'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  {visibleQueue.length}
+                </span>
+              </button>
+
+              <ArrowRight
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  visibleQueue.length > 0 ? 'text-amber-400/80' : 'text-slate-700'
+                }`}
+              />
+
+              {/* Active Part Progress Circle(s) */}
+              <div className="flex-1 flex items-center justify-center gap-2">
+                {areaSnap.machines.map((m) => {
+                  const activePart = m.parts.find(partMatchesFilter) ?? m.parts[0] ?? null;
+                  const isCharge = m.resource.machineClass === 'charge';
+                  const st = activePart ? getPartTypeStyle(activePart.typeId, allTypeIds) : null;
+                  const pct = Math.round(m.activeProgress * 100);
+                  const ringColor = isCharge ? '#fb923c' : '#22d3ee';
+                  const coreColor = st?.accentHex ?? (isCharge ? '#fb923c' : '#22d3ee');
+                  const ringSize = areaSnap.machines.length > 1 ? 46 : 56;
+
+                  return (
+                    <CircularPartRing
+                      key={m.resource.id}
+                      busy={m.busy}
+                      progress={m.activeProgress}
+                      ringColor={ringColor}
+                      coreColor={coreColor}
+                      centerLabel={
+                        m.busy
+                          ? isCharge
+                            ? `${m.chargeCount}/${m.chargeCapacity ?? 8}`
+                            : `${pct}%`
+                          : '—'
+                      }
+                      subLabel={
+                        m.busy
+                          ? isCharge
+                            ? `${pct}% печь`
+                            : activePart?.partId.replace(/^offer-|^batch-/, 'п')
+                          : m.resource.typeName.split(' ').slice(-1)[0]
+                      }
+                      selected={Boolean(activePart && selectedPartId === activePart.partId)}
+                      size={ringSize}
+                      title={
+                        m.busy
+                          ? isCharge
+                            ? `${m.resource.typeName}: садка ${m.chargeCount}/${m.chargeCapacity ?? 8}, выполнено ${pct}% (клик — открыть печь)`
+                            : `${m.resource.typeName}: деталь ${activePart?.partId ?? ''} (${activePart?.orderId ?? ''}), выполнено ${pct}%`
+                          : `${m.resource.typeName}: свободен`
+                      }
+                      onClick={() => {
+                        if (isCharge) {
+                          onSelectMachine(m.resource.id);
+                        } else if (activePart) {
+                          onSelectPart(activePart.partId);
+                        } else {
+                          onSelectMachine(m.resource.id);
+                        }
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -608,12 +1013,20 @@ const AreaStationCard: React.FC<AreaStationCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {areaSnap.isBottleneck && (
             <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-orange-500/20 text-orange-300 border border-orange-500/60 flex items-center gap-1">
               <Flame className="w-3 h-3" /> Узкое
             </span>
           )}
+          <button
+            type="button"
+            onClick={onToggleCompact}
+            title="Сжать этот участок"
+            className="p-1 text-slate-400 hover:text-cyan-300 hover:bg-slate-800/80 transition-colors"
+          >
+            <Minimize2 className="w-3.5 h-3.5" />
+          </button>
           <button
             type="button"
             onClick={onFocusArea}
