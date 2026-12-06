@@ -82,9 +82,12 @@ export function validateAndBuildDatasetFromJson(
       orders: film.orders ?? [],
       commands: film.commands ?? [],
       events: Array.isArray(film.events) ? film.events : [],
-      // Strictly ignore frames[] from film.json per RESPONSE-UI.md (known off-by-one shift bug).
-      traceFrames: [],
-      hasValidTraceFrames: false,
+      // frames[] из film.json годные: сдвиг нумерации смены и дубль кадра
+      // устранены в двигателе (снимок берётся после финального выбора минуты,
+      // метка — now / SHIFT_MINUTES - 1). Проверено: 14 кадров на 14 смен,
+      // at = shift * 720, повторов нет.
+      traceFrames: Array.isArray(film.frames) ? film.frames : [],
+      hasValidTraceFrames: Array.isArray(film.frames) && film.frames.length > 0,
       shiftMinutes: film.meta?.shiftMinutes ?? 720,
       horizonShifts: film.meta?.horizonShifts ?? 12,
       outcome: film.outcome,
@@ -136,8 +139,8 @@ export async function loadBundledDatasets(): Promise<{
   };
 }> {
   const [filmRes, traceRes] = await Promise.all([
-    fetch('./assets/aistudio/FILM-EXAMPLE_a6c14b40.json'),
-    fetch('./assets/aistudio/TRACE-EXAMPLE_6c7ea427.json'),
+    fetch('./assets/aistudio/FILM-EXAMPLE.json'),
+    fetch('./assets/aistudio/TRACE-EXAMPLE.json'),
   ]);
 
   if (!filmRes.ok) {

@@ -298,7 +298,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
           term: termKind,
           at: office.minute,
         });
-        setOffice({ ...nextOffice, minute: office.minute, horizonShifts: office.horizonShifts });
+        setOffice({ ...nextOffice, horizonShifts: office.horizonShifts });
         setDecisionMadeThisShift(true);
       } catch (err) {
         setApiStatusMsg(err instanceof Error ? err.message : 'Ошибка принятия заказа');
@@ -352,7 +352,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
           offerId: offer.id,
           at: office.minute,
         });
-        setOffice({ ...nextOffice, minute: office.minute, horizonShifts: office.horizonShifts });
+        setOffice({ ...nextOffice, horizonShifts: office.horizonShifts });
       } catch (err) {
         setApiStatusMsg(err instanceof Error ? err.message : 'Ошибка отклонения');
       } finally {
@@ -385,7 +385,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
           orderId: order.id,
           at: office.minute,
         });
-        setOffice({ ...nextOffice, minute: office.minute, horizonShifts: office.horizonShifts });
+        setOffice({ ...nextOffice, horizonShifts: office.horizonShifts });
         setDecisionMadeThisShift(true);
       } catch (err) {
         setApiStatusMsg(err instanceof Error ? err.message : 'Ошибка запуска');
@@ -459,7 +459,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
           typeId: item.typeId,
           at: office.minute,
         });
-        setOffice({ ...nextOffice, minute: office.minute, horizonShifts: office.horizonShifts });
+        setOffice({ ...nextOffice, horizonShifts: office.horizonShifts });
         setDecisionMadeThisShift(true);
       } catch (err) {
         setApiStatusMsg(err instanceof Error ? err.message : 'Ошибка покупки оборудования');
@@ -514,9 +514,11 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       try {
         await simApi.advanceShift(liveSessionId);
         const nextOffice = await simApi.getOffice(liveSessionId);
+        // Минуту берём из ответа, а не считаем shift * 720: сервер знает
+        // точную минуту, на которую посчитан кабинет. Своя арифметика
+        // расходится, когда партия шагнула внутрь смены.
         setOffice({
           ...nextOffice,
-          minute: nextOffice.shift * 720,
           horizonShifts: office.horizonShifts,
         });
         await syncLiveTraceToShop(liveSessionId);
