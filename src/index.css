@@ -82,3 +82,36 @@
 .animate-heat-aura {
   animation: heat-pulse 2.2s ease-in-out infinite;
 }
+
+/* Compact dark-neon playback scrubber */
+.sim-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 2px;
+  background: #162033;
+  outline: none;
+}
+
+.sim-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: #22d3ee;
+  border: 1px solid #07090f;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+  cursor: pointer;
+}
+
+.sim-scrubber::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: #22d3ee;
+  border: 1px solid #07090f;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+  cursor: pointer;
+}
+
