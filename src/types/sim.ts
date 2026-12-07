@@ -248,6 +248,12 @@ export interface LoadedDataset {
   hasValidTraceFrames: boolean;
   shiftMinutes: number;
   horizonShifts: number;
+  /**
+   * Минута, на которой находится живая сессия. Приходит только от `live-api`:
+   * у неё нет «всех событий сразу», цех на текущей минуте, и начинать показ
+   * с выдуманной минуты (360) значит рисовать пустой цех при живых партиях.
+   */
+  startMinute?: number;
   outcome?: FilmOutcome;
 }
 

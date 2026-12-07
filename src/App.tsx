@@ -414,6 +414,13 @@ export default function App() {
             onLiveDatasetLoaded={(liveDs) => {
               setDataset(liveDs);
               setActiveDatasetKey('custom');
+              // Живая сессия: встаём на её текущую минуту. Дефолт 360 рассчитан
+              // на встроенный пример, где событий уже много; у живой сессии
+              // кадров мало, и цех на 360 выглядел пустым при живых партиях.
+              if (liveDs.startMinute !== undefined) {
+                setIsPlaying(false);
+                setMinute(liveDs.startMinute);
+              }
             }}
           />
         ) : route === 'analytics' ? (
