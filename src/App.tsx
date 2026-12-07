@@ -3,13 +3,16 @@ import {
   Activity,
   Bell,
   Briefcase,
+  Cpu,
   Eye,
   Factory,
   Flame,
   GanttChartSquare,
   Map as MapIcon,
+  Moon,
   Radar,
   Search,
+  Sun,
 } from 'lucide-react';
 import { loadBundledDatasets, validateAndBuildDatasetFromJson } from './api/client';
 import { AlertCenterDrawer } from './components/alerts/AlertCenterDrawer';
@@ -34,6 +37,7 @@ import type {
   DesignVariantId,
   LoadedDataset,
   RouteView,
+  ThemeId,
 } from './types/sim';
 
 function parseHashRoute(): RouteView {
@@ -43,9 +47,31 @@ function parseHashRoute(): RouteView {
   return 'shop';
 }
 
+function readInitialTheme(): ThemeId {
+  try {
+    const saved = window.localStorage.getItem('sim-theme-id');
+    if (saved === 'obsidian' || saved === 'daylight' || saved === 'industrial') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return 'obsidian';
+}
+
 export default function App() {
   const [route, setRoute] = useState<RouteView>(() => parseHashRoute());
   const [designVariant, setDesignVariant] = useState<DesignVariantId>('spatial');
+  const [theme, setTheme] = useState<ThemeId>(() => readInitialTheme());
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem('sim-theme-id', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   const [bundledData, setBundledData] = useState<{
     trace: LoadedDataset;
@@ -367,8 +393,54 @@ export default function App() {
           </button>
         </nav>
 
-        {/* Right: Single Primary Utility Action (Alerts & Push) */}
-        <div className="flex items-center shrink-0">
+        {/* Right: Theme Switcher + Alerts Utility */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div
+            role="group"
+            aria-label="Цветовая тема"
+            className="flex items-center border border-slate-800 bg-[#07090F]"
+          >
+            <button
+              type="button"
+              onClick={() => setTheme('obsidian')}
+              title="Обсидиан — тёмная неоновая"
+              className={`px-2 py-1.5 text-[11px] font-mono flex items-center gap-1 whitespace-nowrap transition-colors ${
+                theme === 'obsidian'
+                  ? 'bg-cyan-500/20 text-cyan-200'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Тёмная</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('daylight')}
+              title="Чертёж — светлая инженерная"
+              className={`px-2 py-1.5 text-[11px] font-mono border-l border-slate-800 flex items-center gap-1 whitespace-nowrap transition-colors ${
+                theme === 'daylight'
+                  ? 'bg-cyan-500/20 text-cyan-200'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Светлая</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('industrial')}
+              title="Графит-Янтарь — индустриальная консоль"
+              className={`px-2 py-1.5 text-[11px] font-mono border-l border-slate-800 flex items-center gap-1 whitespace-nowrap transition-colors ${
+                theme === 'industrial'
+                  ? 'bg-cyan-500/20 text-cyan-200'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <Cpu className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Графит</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setAlertDrawerOpen(true)}
