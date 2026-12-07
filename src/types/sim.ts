@@ -3,6 +3,7 @@ export type MachineClass = 'discrete' | 'charge' | 'personnel';
 export type DesignVariantId = 'spatial' | 'thermal' | 'gantt';
 export type RouteView = 'shop' | 'office' | 'analytics';
 export type ThemeId = 'obsidian' | 'daylight' | 'industrial';
+export type PresentationMode = 'simulator' | 'game';
 
 export interface Area {
   areaId: string;

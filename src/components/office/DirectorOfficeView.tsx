@@ -21,12 +21,15 @@ import type {
   OfficeOrder,
   OfficePurchaseItem,
   OfficeState,
+  PresentationMode,
   ScenarioSummary,
 } from '../../types/sim';
 import { formatRubles } from '../../utils/visualTokens';
+import { GameDirectorDeskPresentation } from './GameDirectorDeskPresentation';
 
 interface DirectorOfficeViewProps {
   dataset: LoadedDataset;
+  presentationMode?: PresentationMode;
   onOpenShopReview: (atMinute?: number) => void;
   onLiveDatasetLoaded: (dataset: LoadedDataset) => void;
 }
@@ -187,6 +190,7 @@ function buildInitialOfflineOffice(dataset: LoadedDataset): OfficeState {
 
 export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   dataset,
+  presentationMode = 'simulator',
   onOpenShopReview,
   onLiveDatasetLoaded,
 }) => {
@@ -636,6 +640,39 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
     setDecisionMadeThisShift(false);
     setApiStatusMsg(`Сценарий «${sc.name}» сохранён автоматически. Партия сброшена к смене 1.`);
   };
+
+  const allTypeIds = useMemo(
+    () => dataset.partTypes.map((pt) => pt.id),
+    [dataset.partTypes]
+  );
+
+  if (presentationMode === 'game') {
+    return (
+      <GameDirectorDeskPresentation
+        office={office}
+        scenarios={scenarios}
+        partTypeNames={partTypeNames}
+        allTypeIds={allTypeIds}
+        liveSessionId={liveSessionId}
+        apiBusy={apiBusy}
+        apiStatusMsg={apiStatusMsg}
+        openApiInfo={openApiInfo}
+        showIntegrationPanel={showIntegrationPanel}
+        decisionMadeThisShift={decisionMadeThisShift}
+        onToggleIntegrationPanel={() => setShowIntegrationPanel((v) => !v)}
+        onInspectOpenApi={handleInspectOpenApi}
+        onConnectLiveSession={handleConnectLiveSession}
+        onTakeOffer={handleTakeOffer}
+        onRejectOffer={handleRejectOffer}
+        onLaunchOrder={handleLaunchOrder}
+        onPurchaseMachine={handlePurchaseMachine}
+        onAdvanceShift={handleAdvanceShift}
+        onRewind={handleRewind}
+        onDeleteScenario={(id) => setScenarios((prev) => prev.filter((x) => x.id !== id))}
+        onOpenShopReview={onOpenShopReview}
+      />
+    );
+  }
 
   return (
     <div className="space-y-5">

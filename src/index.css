@@ -409,3 +409,125 @@ html[data-theme="industrial"] .bg-cyan-500 {
   background-color: #f59e0b !important;
   color: #12100d !important;
 }
+
+/* ==========================================================================
+   GAME MODE — Warm Isometric Miniature Diorama Animations & Studio Framing
+   ========================================================================== */
+
+@keyframes iso-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes furnace-flicker {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+  70% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes cart-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0px);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-3px);
+  }
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  45% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.15);
+  }
+}
+
+@keyframes stamp-pop {
+  0% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  60% {
+    transform: scale(0.95) rotate(1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-iso-float {
+  animation: iso-float 2.8s ease-in-out infinite;
+}
+
+.animate-furnace-flicker {
+  animation: furnace-flicker 1.9s ease-in-out infinite;
+}
+
+.animate-cart-bob {
+  animation: cart-bob 1.2s ease-in-out infinite;
+}
+
+.animate-steam-rise {
+  animation: steam-rise 2.4s ease-out infinite;
+}
+
+.animate-stamp-pop {
+  animation: stamp-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Warm isometric workshop tabletop background (matches #1A1715 generated dioramas) */
+.game-workshop-floor {
+  background-color: #161311 !important;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.08), transparent 62%),
+    linear-gradient(30deg, rgba(251, 191, 36, 0.045) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(251, 191, 36, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 26px, 44px 26px;
+}
+
+/* Seamless #1A1715 dark studio stage so miniature JPGs blend with zero hard borders in ALL themes */
+.game-diorama-stage {
+  background-color: #1a1715 !important;
+  color: #fef3c7 !important;
+}
+
+.game-diorama-stage .game-stage-light-text {
+  color: #fef3c7 !important;
+}
+
+.game-diorama-stage .game-stage-muted-text {
+  color: #d6c5b3 !important;
+}
+
+/* Tactile warm parchment contract cards in Game Director Office */
+.game-contract-paper {
+  background: linear-gradient(180deg, #27211c 0%, #1e1916 100%) !important;
+  border-color: rgba(217, 155, 74, 0.38) !important;
+}
+
+html[data-theme="daylight"] .game-contract-paper {
+  background: linear-gradient(180deg, #fffaf0 0%, #f6ebd9 100%) !important;
+  border-color: rgba(180, 118, 42, 0.42) !important;
+}
+

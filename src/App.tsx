@@ -7,8 +7,10 @@ import {
   Eye,
   Factory,
   Flame,
+  Gamepad2,
   GanttChartSquare,
   Map as MapIcon,
+  Monitor,
   Moon,
   Radar,
   Search,
@@ -18,6 +20,7 @@ import { loadBundledDatasets, validateAndBuildDatasetFromJson } from './api/clie
 import { AlertCenterDrawer } from './components/alerts/AlertCenterDrawer';
 import { AnalyticsView } from './components/analytics/AnalyticsView';
 import { DirectorOfficeView } from './components/office/DirectorOfficeView';
+import { GameIsometricShopView } from './components/shop/GameIsometricShopView';
 import { GanttFlowView } from './components/shop/GanttFlowView';
 import { MachineDetailModal } from './components/shop/MachineDetailModal';
 import { PartRouteInspector } from './components/shop/PartRouteInspector';
@@ -36,6 +39,7 @@ import type {
   AlertThresholds,
   DesignVariantId,
   LoadedDataset,
+  PresentationMode,
   RouteView,
   ThemeId,
 } from './types/sim';
@@ -59,10 +63,25 @@ function readInitialTheme(): ThemeId {
   return 'obsidian';
 }
 
+function readInitialPresentationMode(): PresentationMode {
+  try {
+    const saved = window.localStorage.getItem('sim-presentation-mode');
+    if (saved === 'simulator' || saved === 'game') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return 'game';
+}
+
 export default function App() {
   const [route, setRoute] = useState<RouteView>(() => parseHashRoute());
   const [designVariant, setDesignVariant] = useState<DesignVariantId>('spatial');
   const [theme, setTheme] = useState<ThemeId>(() => readInitialTheme());
+  const [presentationMode, setPresentationMode] = useState<PresentationMode>(() =>
+    readInitialPresentationMode()
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -72,6 +91,14 @@ export default function App() {
       // Ignore storage errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('sim-presentation-mode', presentationMode);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [presentationMode]);
 
   const [bundledData, setBundledData] = useState<{
     trace: LoadedDataset;
@@ -393,8 +420,42 @@ export default function App() {
           </button>
         </nav>
 
-        {/* Right: Theme Switcher + Alerts Utility */}
+        {/* Right: Presentation Mode (Game ↔ Simulator) + Theme Switcher + Alerts Utility */}
         <div className="flex items-center gap-2 shrink-0">
+          {/* Presentation Mode Switcher: Warm Isometric Game ↔ SCADA Simulator */}
+          <div
+            role="group"
+            aria-label="Стиль интерфейса"
+            className="flex items-center border border-amber-500/45 bg-[#07090F]"
+          >
+            <button
+              type="button"
+              onClick={() => setPresentationMode('game')}
+              title="Игровой режим — тёплая изометрическая миниатюра с юмором"
+              className={`px-2.5 py-1.5 text-[11px] font-mono font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                presentationMode === 'game'
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+              <span>Игра</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPresentationMode('simulator')}
+              title="Инженерный режим — строгий симулятор / SCADA"
+              className={`px-2.5 py-1.5 text-[11px] font-mono font-semibold border-l border-slate-800 flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                presentationMode === 'simulator'
+                  ? 'bg-cyan-500/25 text-cyan-200'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              <span>Симулятор</span>
+            </button>
+          </div>
+
           <div
             role="group"
             aria-label="Цветовая тема"
@@ -479,6 +540,7 @@ export default function App() {
         ) : route === 'office' ? (
           <DirectorOfficeView
             dataset={timelineIndex.dataset}
+            presentationMode={presentationMode}
             onOpenShopReview={(atMin) => {
               if (atMin !== undefined) setMinute(Math.min(timelineIndex.maxMinute, atMin));
               navigate('shop');
@@ -556,12 +618,23 @@ export default function App() {
                   onClick={() => setDesignVariant('spatial')}
                   className={`px-3 py-1.5 text-xs font-medium border flex items-center gap-1.5 transition-colors ${
                     designVariant === 'spatial'
-                      ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                      ? presentationMode === 'game'
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                        : 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
                       : 'border-slate-800 bg-[#07090F] text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  <MapIcon className="w-3.5 h-3.5" />
-                  1. Топология цеха
+                  {presentationMode === 'game' ? (
+                    <>
+                      <Gamepad2 className="w-3.5 h-3.5" />
+                      1. Макет цеха (Миниатюра)
+                    </>
+                  ) : (
+                    <>
+                      <MapIcon className="w-3.5 h-3.5" />
+                      1. Топология цеха
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -688,19 +761,32 @@ export default function App() {
             {/* Main Viewport + Per-Part Routing Card Inspector Split */}
             <div className="flex flex-col xl:flex-row gap-4 items-start">
               <div className="flex-1 min-w-0 w-full">
-                {designVariant === 'spatial' && (
-                  <SpatialBlueprintView
-                    index={timelineIndex}
-                    snapshot={snapshot}
-                    selectedPartId={selectedPartId}
-                    selectedMachineId={selectedMachineId}
-                    filterOrderId={filterOrderId}
-                    filterTypeId={filterTypeId}
-                    showHeatmap={showHeatmap}
-                    onSelectPart={(pid) => setSelectedPartId(pid)}
-                    onSelectMachine={(mid) => setSelectedMachineId(mid)}
-                  />
-                )}
+                {designVariant === 'spatial' &&
+                  (presentationMode === 'game' ? (
+                    <GameIsometricShopView
+                      index={timelineIndex}
+                      snapshot={snapshot}
+                      selectedPartId={selectedPartId}
+                      selectedMachineId={selectedMachineId}
+                      filterOrderId={filterOrderId}
+                      filterTypeId={filterTypeId}
+                      showHeatmap={showHeatmap}
+                      onSelectPart={(pid) => setSelectedPartId(pid)}
+                      onSelectMachine={(mid) => setSelectedMachineId(mid)}
+                    />
+                  ) : (
+                    <SpatialBlueprintView
+                      index={timelineIndex}
+                      snapshot={snapshot}
+                      selectedPartId={selectedPartId}
+                      selectedMachineId={selectedMachineId}
+                      filterOrderId={filterOrderId}
+                      filterTypeId={filterTypeId}
+                      showHeatmap={showHeatmap}
+                      onSelectPart={(pid) => setSelectedPartId(pid)}
+                      onSelectMachine={(mid) => setSelectedMachineId(mid)}
+                    />
+                  ))}
 
                 {designVariant === 'thermal' && (
                   <ThermalRadarView
@@ -741,6 +827,7 @@ export default function App() {
                   index={timelineIndex}
                   snapshot={snapshot}
                   part={selectedPart}
+                  presentationMode={presentationMode}
                   onClose={() => setSelectedPartId(null)}
                   onSelectMachine={(mid) => setSelectedMachineId(mid)}
                   onJumpToMinute={(m) => {

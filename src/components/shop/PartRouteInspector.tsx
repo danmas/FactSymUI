@@ -10,12 +10,15 @@ import {
 } from 'lucide-react';
 import type { PartSnapshot, ShopSnapshot, TimelineIndex } from '../../engine/replayEngine';
 import { formatDurationCompact, formatMinuteLabel } from '../../engine/replayEngine';
+import type { PresentationMode } from '../../types/sim';
+import { MiniaturePartIcon } from '../../utils/gameAssets';
 import { getPartTypeStyle, getStatusLabel } from '../../utils/visualTokens';
 
 interface PartRouteInspectorProps {
   index: TimelineIndex;
   snapshot: ShopSnapshot;
   part: PartSnapshot;
+  presentationMode?: PresentationMode;
   onClose: () => void;
   onSelectMachine: (machineId: string) => void;
   onJumpToMinute: (minute: number) => void;
@@ -26,11 +29,13 @@ export const PartRouteInspector: React.FC<PartRouteInspectorProps> = ({
   index,
   snapshot,
   part,
+  presentationMode = 'simulator',
   onClose,
   onSelectMachine,
   onJumpToMinute,
   onSelectPart,
 }) => {
+  const isGame = presentationMode === 'game';
   const allTypeIds = index.dataset.partTypes.map((pt) => pt.id);
   const typeStyle = getPartTypeStyle(part.typeId, allTypeIds);
   const statusInfo = getStatusLabel(part.status);
@@ -44,14 +49,35 @@ export const PartRouteInspector: React.FC<PartRouteInspectorProps> = ({
   );
 
   return (
-    <aside className="w-full xl:w-[390px] shrink-0 border border-slate-800 bg-[#0B101B] flex flex-col max-h-[760px]">
+    <aside
+      className={`w-full xl:w-[390px] shrink-0 border flex flex-col max-h-[760px] ${
+        isGame
+          ? 'border-amber-500/45 rounded-xl overflow-hidden bg-[#0B101B] shadow-2xl'
+          : 'border-slate-800 bg-[#0B101B]'
+      }`}
+    >
       {/* Header */}
-      <div className="flex items-start justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-[#101726]">
+      <div
+        className={`flex items-start justify-between gap-2 px-4 py-3 border-b ${
+          isGame
+            ? 'border-amber-500/35 bg-[#1C1713] game-diorama-stage'
+            : 'border-slate-800 bg-[#101726]'
+        }`}
+      >
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Route className="w-4 h-4 text-cyan-400 shrink-0" />
+            {isGame ? (
+              <div className="w-7 h-7 rounded-md bg-[#2A221B] border border-amber-500/50 flex items-center justify-center shrink-0">
+                <MiniaturePartIcon typeId={part.typeId} color={typeStyle.accentHex} size={18} />
+              </div>
+            ) : (
+              <Route className="w-4 h-4 text-cyan-400 shrink-0" />
+            )}
             <h3 className="text-sm font-semibold text-slate-100 truncate">
-              Маршрутная карта: <span className="font-mono text-cyan-300">{part.partId}</span>
+              {isGame ? 'Паспорт детали: ' : 'Маршрутная карта: '}
+              <span className={`font-mono ${isGame ? 'text-amber-300' : 'text-cyan-300'}`}>
+                {part.partId}
+              </span>
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] font-mono text-slate-400">
@@ -198,9 +224,15 @@ export const PartRouteInspector: React.FC<PartRouteInspectorProps> = ({
 
                 <span className="text-[10px] font-mono shrink-0">
                   {isCompleted ? (
-                    <span className="text-sky-300 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> Пройден
-                    </span>
+                    isGame ? (
+                      <span className="px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 font-bold inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" /> ОТК ✓
+                      </span>
+                    ) : (
+                      <span className="text-sky-300 flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" /> Пройден
+                      </span>
+                    )
                   ) : isProcessingNow ? (
                     <span className="text-cyan-300">
                       ● В работе ({Math.round(part.stepProgress * 100)}%)
