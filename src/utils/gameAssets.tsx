@@ -4,19 +4,27 @@ import isoCncImg from '../assets/images/iso_cnc_lathe_1796660381905.jpg';
 import isoDirectorOfficeImg from '../assets/images/iso_director_office_1796660687342.jpg';
 import isoFurnaceLvl1Img from '../assets/images/iso_furnace_lvl1_1796669803215.jpg';
 import isoFurnaceLvl2Img from '../assets/images/iso_furnace_lvl2_1796669797251.jpg';
+import isoFurnaceLvl4Img from '../assets/images/iso_furnace_lvl4_1796710288884.jpg';
+import isoFurnaceLvl5Img from '../assets/images/iso_furnace_lvl5_1796710296866.jpg';
 import isoFurnaceImg from '../assets/images/iso_heat_furnace_1796660382589.jpg';
 import isoLatheLvl1Img from '../assets/images/iso_lathe_lvl1_1796669796670.jpg';
 import isoLatheLvl2Img from '../assets/images/iso_lathe_lvl2_1796669786710.jpg';
+import isoLatheLvl4Img from '../assets/images/iso_lathe_lvl4_1796710284325.jpg';
+import isoLatheLvl5Img from '../assets/images/iso_lathe_lvl5_1796710286525.jpg';
 import isoMillLvl1Img from '../assets/images/iso_mill_lvl1_1796669788805.jpg';
 import isoMillLvl2Img from '../assets/images/iso_mill_lvl2_1796669799828.jpg';
+import isoMillLvl4Img from '../assets/images/iso_mill_lvl4_1796710287823.jpg';
+import isoMillLvl5Img from '../assets/images/iso_mill_lvl5_1796710288970.jpg';
 import isoMillImg from '../assets/images/iso_mill_machine_1796660382029.jpg';
 import isoQcImg from '../assets/images/iso_qc_inspector_1796660381879.jpg';
 import isoWarehouseImg from '../assets/images/iso_warehouse_fg_1796660396018.jpg';
 import type { AreaSnapshot } from '../engine/replayEngine';
 import type { OfficeState } from '../types/sim';
 
-export type MachineTier = 1 | 2 | 3;
+export type MachineTier = 1 | 2 | 3 | 4 | 5;
 export type MachineLineId = 'lathe' | 'mill' | 'furnace';
+
+export const ALL_MACHINE_TIERS: MachineTier[] = [1, 2, 3, 4, 5];
 
 export interface MachineTierPreviewMap {
   lathe: MachineTier;
@@ -47,7 +55,7 @@ export interface MachineTierLine {
   areaId: string;
   title: string;
   subtitle: string;
-  tiers: [MachineTierAsset, MachineTierAsset, MachineTierAsset];
+  tiers: MachineTierAsset[];
 }
 
 export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
@@ -55,7 +63,7 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
     lineId: 'lathe',
     areaId: 'area-cnc-turn',
     title: 'Токарный участок',
-    subtitle: 'Эволюция от ременного ручного станка до высококлассного ЧПУ',
+    subtitle: 'Эволюция от ременного ручного станка до квантово-лазерной левитации',
     tiers: [
       {
         lineId: 'lathe',
@@ -93,13 +101,37 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
         image: isoCncImg,
         fileName: 'iso_cnc_lathe_1796660381905.jpg',
       },
+      {
+        lineId: 'lathe',
+        tier: 4,
+        name: 'Робоячейка «КиберТокарь-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Автоподача + роборука',
+        description:
+          'Белоснежный роботизированный комплекс с панорамным стеклом, автоподатчиком прутков и шустрой оранжевой роборукой.',
+        humorNote: 'Обеденный перерыв отменён — роборука не пьёт чай и не курит у ворот.',
+        image: isoLatheLvl4Img,
+        fileName: 'iso_lathe_lvl4_1796710284325.jpg',
+      },
+      {
+        lineId: 'lathe',
+        tier: 5,
+        name: 'Лазер-токарка «Люмен-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: 'Магнитная левитация и лазеры',
+        description:
+          'Вал парит в магнитном поле, а перекрёстные лучи точат его без единой стружки под присмотром голограммы и дрончика.',
+        humorNote: 'Стружки нет вообще — уборщица ушла в отпуск на полгода.',
+        image: isoLatheLvl5Img,
+        fileName: 'iso_lathe_lvl5_1796710286525.jpg',
+      },
     ],
   },
   {
     lineId: 'mill',
     areaId: 'area-mill',
     title: 'Фрезерный участок',
-    subtitle: 'От классической вертикальной фрезы со штурвалами до ЧПУ-центра',
+    subtitle: 'От классической вертикальной фрезы со штурвалами до голографического фаб-купола',
     tiers: [
       {
         lineId: 'mill',
@@ -137,13 +169,37 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
         image: isoMillImg,
         fileName: 'iso_mill_machine_1796660382029.jpg',
       },
+      {
+        lineId: 'mill',
+        tier: 4,
+        name: '5-осевой «АвтоФреза-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Палетный сменщик + робот',
+        description:
+          'Ультрасовременный 5-осевой центр с подъёмным стеклянным колпаком, сменными столами и белым роботом-манипулятором.',
+        humorNote: 'Точит корпуса с пяти сторон сразу — даже щёточка рядом скучает без дела.',
+        image: isoMillLvl4Img,
+        fileName: 'iso_mill_lvl4_1796710287823.jpg',
+      },
+      {
+        lineId: 'mill',
+        tier: 5,
+        name: 'Фаб-купол «Сфера-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: '4-лучевой голографический синтез',
+        description:
+          'Геодезический купол с четырьмя энергетическими манипуляторами и парящим голокубом чертежа в реальном времени.',
+        humorNote: 'Инженер просто любуется голограммой — деталь сама принимает нужную форму.',
+        image: isoMillLvl5Img,
+        fileName: 'iso_mill_lvl5_1796710288970.jpg',
+      },
     ],
   },
   {
     lineId: 'furnace',
     areaId: 'area-heat',
     title: 'Термообработка (Печь)',
-    subtitle: 'От уютного кирпичного горна до промышленной камерной печи',
+    subtitle: 'От уютного кирпичного горна до карманного плазменного мини-солнца',
     tiers: [
       {
         lineId: 'furnace',
@@ -180,6 +236,30 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
         humorNote: 'Настоящая сауна для стали — вмещает целую партию за один заход.',
         image: isoFurnaceImg,
         fileName: 'iso_heat_furnace_1796660382589.jpg',
+      },
+      {
+        lineId: 'furnace',
+        tier: 4,
+        name: 'Индукция «Индуктрон-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Вакуумная индукция + шаттл',
+        description:
+          'Титановая вакуумная цилиндр-печь с медными индукционными витками, рельсовым шаттлом и роботизированной загрузкой.',
+        humorNote: 'Греет металл изнутри без дыма — датчики пожарной сигнализации наконец выдохнули.',
+        image: isoFurnaceLvl4Img,
+        fileName: 'iso_furnace_lvl4_1796710288884.jpg',
+      },
+      {
+        lineId: 'furnace',
+        tier: 5,
+        name: 'Плазма-ядро «Гелиос-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: 'Магнитное плазменное мини-солнце',
+        description:
+          'Золотые кольца магнитного удержания с миниатюрной звездой внутри — заготовки закаливаются прямо на орбите ядра.',
+        humorNote: 'Загорать рядом с печкой запрещено техникой безопасности (но очень хочется).',
+        image: isoFurnaceLvl5Img,
+        fileName: 'iso_furnace_lvl5_1796710296866.jpg',
       },
     ],
   },
@@ -221,14 +301,20 @@ export const GAME_IMAGES = {
   latheLvl1: isoLatheLvl1Img,
   latheLvl2: isoLatheLvl2Img,
   latheLvl3: isoCncImg,
+  latheLvl4: isoLatheLvl4Img,
+  latheLvl5: isoLatheLvl5Img,
   mill: isoMillImg,
   millLvl1: isoMillLvl1Img,
   millLvl2: isoMillLvl2Img,
   millLvl3: isoMillImg,
+  millLvl4: isoMillLvl4Img,
+  millLvl5: isoMillLvl5Img,
   heat: isoFurnaceImg,
   furnaceLvl1: isoFurnaceLvl1Img,
   furnaceLvl2: isoFurnaceLvl2Img,
   furnaceLvl3: isoFurnaceImg,
+  furnaceLvl4: isoFurnaceLvl4Img,
+  furnaceLvl5: isoFurnaceLvl5Img,
   bench: isoBenchImg,
   qc: isoQcImg,
   warehouse: isoWarehouseImg,

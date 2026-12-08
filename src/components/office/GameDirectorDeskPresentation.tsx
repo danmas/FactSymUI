@@ -525,7 +525,7 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
                   className="px-2 py-1 rounded text-[11px] font-mono font-semibold border border-amber-400/60 bg-amber-500/15 text-amber-200 hover:bg-amber-400 hover:text-slate-950 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   <Images className="w-3 h-3" />
-                  Все уровни 1–3
+                  Все уровни 1–5
                 </button>
               )}
             </div>

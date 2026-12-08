@@ -11,6 +11,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import {
+  ALL_MACHINE_TIERS,
   EXTRA_WORKSHOP_MINIATURES,
   MACHINE_TIER_CATALOG,
   type MachineLineId,
@@ -50,8 +51,9 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
   const stepLightboxTier = (delta: -1 | 1) => {
     if (!lightboxAsset) return;
     const line = MACHINE_TIER_CATALOG.find((l) => l.lineId === lightboxAsset.lineId);
-    if (!line) return;
-    const nextIdx = (lightboxAsset.tier - 1 + delta + 3) % 3;
+    if (!line || line.tiers.length === 0) return;
+    const count = line.tiers.length;
+    const nextIdx = (lightboxAsset.tier - 1 + delta + count) % count;
     setLightboxAsset(line.tiers[nextIdx]);
   };
 
@@ -69,26 +71,27 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[1240px] max-h-[92vh] rounded-xl border-2 border-amber-500/40 bg-[#1A1715] game-diorama-stage flex flex-col overflow-hidden shadow-2xl"
+        className="w-full max-w-[1440px] max-h-[92vh] rounded-xl border-2 border-amber-500/40 bg-[#1A1715] game-diorama-stage flex flex-col overflow-hidden shadow-2xl"
       >
         {/* Top Modal Header */}
         <div className="px-5 py-4 border-b border-amber-800/45 bg-[#221D19] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-amber-50">
-              Галерея станков-миниатюр · Уровни 1 → 2 → 3
+              Галерея станков-миниатюр · Уровни 1 → 5
             </h2>
             <p className="text-xs text-amber-200/70 mt-0.5">
-              Все иллюстрации сохранены в <code className="font-mono text-amber-300">src/assets/images/</code> — готовы к выбору уровня станков в игре.
+              От ручного станка до футуристического реактора · все файлы сохранены в{' '}
+              <code className="font-mono text-amber-300">src/assets/images/</code>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Quick Preview Entire Plant at Tier 1 / 2 / 3 */}
+            {/* Quick Preview Entire Plant at Tier 1..5 */}
             <div className="flex items-center border border-amber-800/60 bg-[#151210] rounded-lg overflow-hidden text-xs font-mono">
-              <span className="px-2.5 py-1.5 text-amber-200/70 hidden sm:inline">
-                Примерить в цеху:
+              <span className="px-2.5 py-1.5 text-amber-200/70 hidden md:inline">
+                Весь цех:
               </span>
-              {([1, 2, 3] as MachineTier[]).map((t) => {
+              {ALL_MACHINE_TIERS.map((t) => {
                 const allMatch =
                   previewTiers.lathe === t &&
                   previewTiers.mill === t &&
@@ -100,11 +103,15 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
                     onClick={() => onSetAllPreviewTiers(t)}
                     className={`px-2.5 py-1.5 border-l border-amber-800/60 transition-colors cursor-pointer whitespace-nowrap ${
                       allMatch
-                        ? 'bg-amber-400 text-[#1A1510] font-bold'
+                        ? t === 5
+                          ? 'bg-purple-400 text-[#15101c] font-bold'
+                          : t === 4
+                            ? 'bg-cyan-400 text-[#0c1820] font-bold'
+                            : 'bg-amber-400 text-[#1A1510] font-bold'
                         : 'text-amber-200 hover:bg-amber-500/15'
                     }`}
                   >
-                    Все Ур.{t}
+                    Ур.{t}
                   </button>
                 );
               })}
@@ -134,7 +141,7 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              Эволюция станков (3 линии × 3 уровня)
+              Эволюция станков (3 линии × 5 уровней)
             </button>
             <button
               type="button"
@@ -173,16 +180,28 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
                     </div>
                   </div>
 
-                  {/* 3-Column Tier Progression Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* 5-Column Tier Progression Panorama */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
                     {line.tiers.map((asset, idx) => {
                       const isActiveInShop = selectedTier === asset.tier;
+                      const tierAccentText =
+                        asset.tier === 5
+                          ? 'text-purple-300'
+                          : asset.tier === 4
+                            ? 'text-cyan-300'
+                            : 'text-amber-300';
+                      const activeBorderClass =
+                        asset.tier === 5
+                          ? 'border-purple-400 shadow-[0_0_24px_rgba(192,132,252,0.22)]'
+                          : asset.tier === 4
+                            ? 'border-cyan-400 shadow-[0_0_24px_rgba(34,211,238,0.2)]'
+                            : 'border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.18)]';
                       return (
                         <div
                           key={`${asset.lineId}-${asset.tier}`}
                           className={`rounded-xl border overflow-hidden bg-[#1D1916] flex flex-col transition-all ${
                             isActiveInShop
-                              ? 'border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.18)]'
+                              ? activeBorderClass
                               : 'border-amber-900/50 hover:border-amber-600/70'
                           }`}
                         >
@@ -199,23 +218,25 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
                               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                               draggable={false}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1715]/85 via-transparent to-transparent pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1715]/88 via-transparent to-transparent pointer-events-none" />
 
                             {/* Subtle Top-Right Zoom Affordance */}
-                            <span className="absolute top-3 right-3 p-1.5 rounded-lg bg-[#1A1715]/80 border border-amber-700/50 text-amber-200 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <ZoomIn className="w-4 h-4" />
+                            <span className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-[#1A1715]/80 border border-amber-700/50 text-amber-200 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <ZoomIn className="w-3.5 h-3.5" />
                             </span>
 
                             {/* Bottom Image Caption */}
-                            <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
-                              <div>
-                                <div className="text-[11px] font-mono text-amber-300">
+                            <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-1.5">
+                              <div className="min-w-0">
+                                <div className={`text-[10px] font-mono ${tierAccentText}`}>
                                   {asset.tierLabel}
                                 </div>
-                                <div className="text-sm font-bold text-amber-50">{asset.name}</div>
+                                <div className="text-[13px] font-bold text-amber-50 leading-snug truncate">
+                                  {asset.name}
+                                </div>
                               </div>
-                              {idx < 2 && (
-                                <ArrowRight className="w-4 h-4 text-amber-400/70 hidden lg:block shrink-0" />
+                              {idx < line.tiers.length - 1 && (
+                                <ArrowRight className="w-3.5 h-3.5 text-amber-400/60 hidden xl:block shrink-0" />
                               )}
                             </div>
                           </button>
@@ -372,24 +393,28 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
                       </button>
                     </div>
 
-                    {/* Rapid 1 / 2 / 3 Level Flipper */}
+                    {/* Rapid 1 / 2 / 3 / 4 / 5 Level Flipper */}
                     <div className="space-y-1.5">
                       <div className="text-[11px] font-mono text-amber-200/70">
-                        Сравнить уровни этой линии:
+                        Сравнить уровни этой линии (1 → 5):
                       </div>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {([1, 2, 3] as MachineTier[]).map((t) => (
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {ALL_MACHINE_TIERS.map((t) => (
                           <button
                             key={t}
                             type="button"
                             onClick={() => selectLightboxTier(t)}
                             className={`py-2 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
                               lightboxAsset.tier === t
-                                ? 'bg-amber-400 text-[#1A1510]'
+                                ? t === 5
+                                  ? 'bg-purple-400 text-[#15101c]'
+                                  : t === 4
+                                    ? 'bg-cyan-400 text-[#0c1820]'
+                                    : 'bg-amber-400 text-[#1A1510]'
                                 : 'border border-amber-800/60 bg-[#161310] text-amber-200 hover:border-amber-400'
                             }`}
                           >
-                            Ур. {t}
+                            Ур.{t}
                           </button>
                         ))}
                       </div>

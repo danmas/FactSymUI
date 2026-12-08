@@ -425,10 +425,10 @@ export const GameIsometricShopView: React.FC<GameIsometricShopViewProps> = ({
               type="button"
               onClick={onOpenGallery}
               className="px-2.5 py-1 text-[11px] font-mono font-semibold border border-amber-400 bg-amber-400/20 text-amber-100 hover:bg-amber-400 hover:text-[#1A1510] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              title="Посмотреть все уровни станков (1–3) и примерить их в цеху"
+              title="Посмотреть все уровни станков (1–5) и примерить их в цеху"
             >
               <Images className="w-3.5 h-3.5" />
-              Галерея станков (Ур. 1–3)
+              Галерея станков (Ур. 1–5)
             </button>
           )}
         </div>

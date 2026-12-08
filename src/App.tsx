@@ -770,7 +770,7 @@ export default function App() {
                   type="button"
                   onClick={() => setMachineGalleryOpen(true)}
                   className="px-2.5 py-1.5 text-xs font-mono border border-amber-500/60 bg-amber-500/15 text-amber-200 hover:bg-amber-400 hover:text-slate-950 flex items-center gap-1 transition-colors cursor-pointer"
-                  title="Посмотреть коллекцию станков уровней 1, 2 и 3"
+                  title="Посмотреть коллекцию станков уровней 1–5"
                 >
                   <Images className="w-3.5 h-3.5" /> Станк. галерея
                 </button>
