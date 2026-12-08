@@ -1,5 +1,7 @@
 import React from 'react';
 import isoBenchLvl1Img from '../assets/images/iso_bench_lvl1_1796713154536.jpg';
+import isoBenchLvl2Img from '../assets/images/iso_bench_lvl2_1796723053727.jpg';
+import isoBenchLvl4Img from '../assets/images/iso_bench_lvl4_1796723054841.jpg';
 import isoBenchLvl5Img from '../assets/images/iso_bench_lvl5_1796713154871.jpg';
 import isoBenchImg from '../assets/images/iso_bench_fitter_1796660379722.jpg';
 import isoCncImg from '../assets/images/iso_cnc_lathe_1796660381905.jpg';
@@ -19,9 +21,13 @@ import isoMillLvl4Img from '../assets/images/iso_mill_lvl4_1796710287823.jpg';
 import isoMillLvl5Img from '../assets/images/iso_mill_lvl5_1796710288970.jpg';
 import isoMillImg from '../assets/images/iso_mill_machine_1796660382029.jpg';
 import isoQcLvl1Img from '../assets/images/iso_qc_lvl1_1796713158782.jpg';
+import isoQcLvl2Img from '../assets/images/iso_qc_lvl2_1796723055591.jpg';
+import isoQcLvl4Img from '../assets/images/iso_qc_lvl4_1796723057817.jpg';
 import isoQcLvl5Img from '../assets/images/iso_qc_lvl5_1796713159742.jpg';
 import isoQcImg from '../assets/images/iso_qc_inspector_1796660381879.jpg';
 import isoWarehouseLvl1Img from '../assets/images/iso_warehouse_lvl1_1796713160814.jpg';
+import isoWarehouseLvl2Img from '../assets/images/iso_warehouse_lvl2_1796723057847.jpg';
+import isoWarehouseLvl4Img from '../assets/images/iso_warehouse_lvl4_1796723061330.jpg';
 import isoWarehouseLvl5Img from '../assets/images/iso_warehouse_lvl5_1796713159784.jpg';
 import isoWarehouseImg from '../assets/images/iso_warehouse_fg_1796660396018.jpg';
 import type { AreaSnapshot } from '../engine/replayEngine';
@@ -300,15 +306,39 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       },
       {
         lineId: 'bench',
+        tier: 2,
+        name: 'Верстак «Точило-2»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Металлический стол, точило и тумба',
+        description:
+          'Стальной верстак с красными тисками, двухдисковым точилом, инструментальной тумбой на колёсиках и стендом ключей.',
+        humorNote: 'Искры летят красиво, а любимый гаечный ключ наконец-то всегда на месте.',
+        image: isoBenchLvl2Img,
+        fileName: 'iso_bench_lvl2_1796723053727.jpg',
+      },
+      {
+        lineId: 'bench',
         tier: 3,
         name: 'Пост «Мастер-Слесарь»',
-        tierLabel: 'Уровень 3 · Цеховой',
+        tierLabel: 'Уровень 3 · Флагман',
         eraLabel: 'Оснащённый верстак мастера',
         description:
           'Полноценное слесарное место со специнструментом, освещением и опытным мастером ручной доводки.',
         humorNote: 'Снимает фаску с закрытыми глазами и варит самый вкусный чай в цеху.',
         image: isoBenchImg,
         fileName: 'iso_bench_fitter_1796660379722.jpg',
+      },
+      {
+        lineId: 'bench',
+        tier: 4,
+        name: 'Кобот-кабина «Финиш-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Стеклянный колпак + кобот-полировщик',
+        description:
+          'Белоснежная герметичная ячейка доводки с панорамным стеклом, сенсорной панелью и шустрым оранжевым коботом.',
+        humorNote: 'Ни пылинки на столе — кобот сам убирает стружку и никогда не царапает корпус.',
+        image: isoBenchLvl4Img,
+        fileName: 'iso_bench_lvl4_1796723054841.jpg',
       },
       {
         lineId: 'bench',
@@ -345,15 +375,39 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       },
       {
         lineId: 'qc',
+        tier: 2,
+        name: 'Стенд «Пресс-2М»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Гидропресс, ЭЛТ-осциллограф и плита',
+        description:
+          'Цеховой угол испытаний с гидравлическим прессом, манометрами, ламповым осциллографом и поверочной гранитной плитой.',
+        humorNote: 'Зелёная синусоида на экране завораживает всех, кто проходит мимо.',
+        image: isoQcLvl2Img,
+        fileName: 'iso_qc_lvl2_1796723055591.jpg',
+      },
+      {
+        lineId: 'qc',
         tier: 3,
         name: 'Стенд «Осциллограф-3»',
-        tierLabel: 'Уровень 3 · Цеховой',
+        tierLabel: 'Уровень 3 · Флагман',
         eraLabel: 'Приборный стенд и контролёр',
         description:
           'Классический испытательный стенд с осциллографом, датчиками давления и придирчивым инспектором ОТК.',
         humorNote: 'Найдёт царапину в три микрона даже в полной темноте.',
         image: isoQcImg,
         fileName: 'iso_qc_inspector_1796660381879.jpg',
+      },
+      {
+        lineId: 'qc',
+        tier: 4,
+        name: 'КИМ-портал «Микрон-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Координатная машина с рубиновым щупом',
+        description:
+          'Высокоточная координатно-измерительная машина на чёрном граните с лазерным сканером и 3D-станцией инженера.',
+        humorNote: 'Измеряет точность до доли микрона и распечатывает паспорт быстрее принтера.',
+        image: isoQcLvl4Img,
+        fileName: 'iso_qc_lvl4_1796723057817.jpg',
       },
       {
         lineId: 'qc',
@@ -390,15 +444,39 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       },
       {
         lineId: 'warehouse',
+        tier: 2,
+        name: 'Сектор «Стеллаж-2»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Паллетные стеллажи, весы и рохля',
+        description:
+          'Сине-оранжевые металлические стеллажи, пронумерованные контейнеры, напольные весы и шустрый кладовщик с жёлтой рохлей.',
+        humorNote: 'Взвешивает поддон с точностью до грамма, чтобы ни одна гайка не сбежала.',
+        image: isoWarehouseLvl2Img,
+        fileName: 'iso_warehouse_lvl2_1796723057847.jpg',
+      },
+      {
+        lineId: 'warehouse',
         tier: 3,
         name: 'Склад «Логист-3»',
-        tierLabel: 'Уровень 3 · Цеховой',
+        tierLabel: 'Уровень 3 · Флагман',
         eraLabel: 'Стеллажи и рохля (+360 мин)',
         description:
           'Организованный цеховой склад готовой продукции с паллетами, маркированными ящиками и гидравлической тележкой.',
         humorNote: 'Готовые заказы ждут отгрузку ровно 360 минут — ни минутой раньше!',
         image: isoWarehouseImg,
         fileName: 'iso_warehouse_fg_1796660396018.jpg',
+      },
+      {
+        lineId: 'warehouse',
+        tier: 4,
+        name: 'АСХ «Шаттл-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Рельсовый AGV-шаттл и лазерный сканер',
+        description:
+          'Высотный алюминиевый склад с умными контейнерами, автономным рельсовым шаттлом и конвейерной аркой штрих-кодов.',
+        humorNote: 'Шаттл мчится по рельсам бесшумно, а накладные подписываются в один клик.',
+        image: isoWarehouseLvl4Img,
+        fileName: 'iso_warehouse_lvl4_1796723061330.jpg',
       },
       {
         lineId: 'warehouse',
@@ -447,12 +525,21 @@ export const GAME_IMAGES = {
   furnaceLvl5: isoFurnaceLvl5Img,
   bench: isoBenchImg,
   benchLvl1: isoBenchLvl1Img,
+  benchLvl2: isoBenchLvl2Img,
+  benchLvl3: isoBenchImg,
+  benchLvl4: isoBenchLvl4Img,
   benchLvl5: isoBenchLvl5Img,
   qc: isoQcImg,
   qcLvl1: isoQcLvl1Img,
+  qcLvl2: isoQcLvl2Img,
+  qcLvl3: isoQcImg,
+  qcLvl4: isoQcLvl4Img,
   qcLvl5: isoQcLvl5Img,
   warehouse: isoWarehouseImg,
   warehouseLvl1: isoWarehouseLvl1Img,
+  warehouseLvl2: isoWarehouseLvl2Img,
+  warehouseLvl3: isoWarehouseImg,
+  warehouseLvl4: isoWarehouseLvl4Img,
   warehouseLvl5: isoWarehouseLvl5Img,
   directorOffice: isoDirectorOfficeImg,
 } as const;

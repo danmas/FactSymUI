@@ -211,7 +211,7 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
               Галерея завода · Все участки и уровни (1 → 5)
             </h2>
             <p className="text-xs text-amber-200/70 mt-0.5">
-              25 изометрических миниатюр сохранены в{' '}
+              31 изометрическая миниатюра сохранена в{' '}
               <code className="font-mono text-amber-300">src/assets/images/</code> — примерьте любую эпоху на макете цеха
             </p>
           </div>
@@ -285,7 +285,7 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
-              Слесарка, Испытания/ОТК, Склад и Кабинет
+              Слесарка, Испытания/ОТК, Склад (1–5) и Кабинет
             </button>
           </div>
 
