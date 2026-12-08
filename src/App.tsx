@@ -9,6 +9,7 @@ import {
   Flame,
   Gamepad2,
   GanttChartSquare,
+  Images,
   Map as MapIcon,
   Monitor,
   Moon,
@@ -23,11 +24,18 @@ import { DirectorOfficeView } from './components/office/DirectorOfficeView';
 import { GameIsometricShopView } from './components/shop/GameIsometricShopView';
 import { GanttFlowView } from './components/shop/GanttFlowView';
 import { MachineDetailModal } from './components/shop/MachineDetailModal';
+import { MachineTierGalleryModal } from './components/shop/MachineTierGalleryModal';
 import { PartRouteInspector } from './components/shop/PartRouteInspector';
 import { PlaybackBar } from './components/shop/PlaybackBar';
 import { ReviewComparisonBar } from './components/shop/ReviewComparisonBar';
 import { SpatialBlueprintView } from './components/shop/SpatialBlueprintView';
 import { ThermalRadarView } from './components/shop/ThermalRadarView';
+import {
+  DEFAULT_MACHINE_TIERS,
+  type MachineLineId,
+  type MachineTier,
+  type MachineTierPreviewMap,
+} from './utils/gameAssets';
 import {
   computeAnalytics,
   evaluateAlerts,
@@ -82,6 +90,16 @@ export default function App() {
   const [presentationMode, setPresentationMode] = useState<PresentationMode>(() =>
     readInitialPresentationMode()
   );
+  const [machineGalleryOpen, setMachineGalleryOpen] = useState<boolean>(false);
+  const [previewTiers, setPreviewTiers] = useState<MachineTierPreviewMap>(DEFAULT_MACHINE_TIERS);
+
+  const handleChangePreviewTier = (lineId: MachineLineId, tier: MachineTier) => {
+    setPreviewTiers((prev) => ({ ...prev, [lineId]: tier }));
+  };
+
+  const handleSetAllPreviewTiers = (tier: MachineTier) => {
+    setPreviewTiers({ lathe: tier, mill: tier, furnace: tier });
+  };
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -541,6 +559,7 @@ export default function App() {
           <DirectorOfficeView
             dataset={timelineIndex.dataset}
             presentationMode={presentationMode}
+            onOpenGallery={() => setMachineGalleryOpen(true)}
             onOpenShopReview={(atMin) => {
               if (atMin !== undefined) setMinute(Math.min(timelineIndex.maxMinute, atMin));
               navigate('shop');
@@ -747,6 +766,14 @@ export default function App() {
                 >
                   <Eye className="w-3.5 h-3.5" /> Директор ↔ Цех
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setMachineGalleryOpen(true)}
+                  className="px-2.5 py-1.5 text-xs font-mono border border-amber-500/60 bg-amber-500/15 text-amber-200 hover:bg-amber-400 hover:text-slate-950 flex items-center gap-1 transition-colors cursor-pointer"
+                  title="Посмотреть коллекцию станков уровней 1, 2 и 3"
+                >
+                  <Images className="w-3.5 h-3.5" /> Станк. галерея
+                </button>
               </div>
             </div>
 
@@ -771,6 +798,8 @@ export default function App() {
                       filterOrderId={filterOrderId}
                       filterTypeId={filterTypeId}
                       showHeatmap={showHeatmap}
+                      previewTiers={previewTiers}
+                      onOpenGallery={() => setMachineGalleryOpen(true)}
                       onSelectPart={(pid) => setSelectedPartId(pid)}
                       onSelectMachine={(mid) => setSelectedMachineId(mid)}
                     />
@@ -868,6 +897,15 @@ export default function App() {
         onRequestBrowserPush={handleRequestBrowserPush}
         onSendTestNotification={handleSendTestNotification}
         onSelectAlert={handleSelectAlert}
+      />
+
+      {/* Interactive Machine Tier Gallery Modal (Levels 1 → 2 → 3 Showcase & Preview) */}
+      <MachineTierGalleryModal
+        open={machineGalleryOpen}
+        previewTiers={previewTiers}
+        onChangePreviewTier={handleChangePreviewTier}
+        onSetAllPreviewTiers={handleSetAllPreviewTiers}
+        onClose={() => setMachineGalleryOpen(false)}
       />
     </div>
   );

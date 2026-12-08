@@ -32,6 +32,7 @@ interface DirectorOfficeViewProps {
   presentationMode?: PresentationMode;
   onOpenShopReview: (atMinute?: number) => void;
   onLiveDatasetLoaded: (dataset: LoadedDataset) => void;
+  onOpenGallery?: () => void;
 }
 
 function buildInitialOfflineOffice(dataset: LoadedDataset): OfficeState {
@@ -193,6 +194,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   presentationMode = 'simulator',
   onOpenShopReview,
   onLiveDatasetLoaded,
+  onOpenGallery,
 }) => {
   const [office, setOffice] = useState<OfficeState>(() => buildInitialOfflineOffice(dataset));
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
@@ -670,6 +672,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         onRewind={handleRewind}
         onDeleteScenario={(id) => setScenarios((prev) => prev.filter((x) => x.id !== id))}
         onOpenShopReview={onOpenShopReview}
+        onOpenGallery={onOpenGallery}
       />
     );
   }

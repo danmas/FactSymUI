@@ -3,6 +3,7 @@ import {
   Coffee,
   Crosshair,
   Flame,
+  Images,
   Layers,
   Maximize2,
   MessageCircle,
@@ -21,8 +22,10 @@ import type {
 } from '../../engine/replayEngine';
 import { formatDurationCompact } from '../../engine/replayEngine';
 import {
+  DEFAULT_MACHINE_TIERS,
   getAreaDioramaVisual,
   getAreaHumorQuip,
+  type MachineTierPreviewMap,
   MiniaturePartIcon,
 } from '../../utils/gameAssets';
 import { getHeatColorHex, getPartTypeStyle } from '../../utils/visualTokens';
@@ -35,6 +38,8 @@ interface GameIsometricShopViewProps {
   filterOrderId: string;
   filterTypeId: string;
   showHeatmap: boolean;
+  previewTiers?: MachineTierPreviewMap;
+  onOpenGallery?: () => void;
   onSelectPart: (partId: string) => void;
   onSelectMachine: (machineId: string) => void;
 }
@@ -60,6 +65,8 @@ export const GameIsometricShopView: React.FC<GameIsometricShopViewProps> = ({
   filterOrderId,
   filterTypeId,
   showHeatmap,
+  previewTiers = DEFAULT_MACHINE_TIERS,
+  onOpenGallery,
   onSelectPart,
   onSelectMachine,
 }) => {
@@ -401,7 +408,7 @@ export const GameIsometricShopView: React.FC<GameIsometricShopViewProps> = ({
           <button
             type="button"
             onClick={() => setShowHumor((v) => !v)}
-            className={`px-2 py-1 text-[11px] font-mono border flex items-center gap-1 transition-colors ${
+            className={`px-2 py-1 text-[11px] font-mono border flex items-center gap-1 transition-colors cursor-pointer ${
               showHumor
                 ? 'border-amber-400/70 bg-amber-500/20 text-amber-100'
                 : 'border-amber-900/60 bg-[#181411] text-amber-200/60 hover:text-amber-100'
@@ -411,6 +418,19 @@ export const GameIsometricShopView: React.FC<GameIsometricShopViewProps> = ({
             <MessageCircle className="w-3 h-3" />
             Реплики
           </button>
+
+          {/* Machine Tier Showcase Gallery Button */}
+          {onOpenGallery && (
+            <button
+              type="button"
+              onClick={onOpenGallery}
+              className="px-2.5 py-1 text-[11px] font-mono font-semibold border border-amber-400 bg-amber-400/20 text-amber-100 hover:bg-amber-400 hover:text-[#1A1510] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              title="Посмотреть все уровни станков (1–3) и примерить их в цеху"
+            >
+              <Images className="w-3.5 h-3.5" />
+              Галерея станков (Ур. 1–3)
+            </button>
+          )}
         </div>
 
         {/* Right: Miniature Part Route Highlighters */}
@@ -608,7 +628,11 @@ export const GameIsometricShopView: React.FC<GameIsometricShopViewProps> = ({
           {sortedAreas.map((aSnap) => {
             const coord = areaCoords.get(aSnap.area.areaId);
             if (!coord) return null;
-            const visual = getAreaDioramaVisual(aSnap.area.areaId, aSnap.area.areaName);
+            const visual = getAreaDioramaVisual(
+              aSnap.area.areaId,
+              aSnap.area.areaName,
+              previewTiers
+            );
             const quip = getAreaHumorQuip(aSnap, snapshot.minute);
             const isCompact = compactAreas.has(aSnap.area.areaId);
             const isWarehouse = aSnap.area.role === 'warehouse';

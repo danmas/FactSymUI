@@ -2,59 +2,290 @@ import React from 'react';
 import isoBenchImg from '../assets/images/iso_bench_fitter_1796660379722.jpg';
 import isoCncImg from '../assets/images/iso_cnc_lathe_1796660381905.jpg';
 import isoDirectorOfficeImg from '../assets/images/iso_director_office_1796660687342.jpg';
+import isoFurnaceLvl1Img from '../assets/images/iso_furnace_lvl1_1796669803215.jpg';
+import isoFurnaceLvl2Img from '../assets/images/iso_furnace_lvl2_1796669797251.jpg';
 import isoFurnaceImg from '../assets/images/iso_heat_furnace_1796660382589.jpg';
+import isoLatheLvl1Img from '../assets/images/iso_lathe_lvl1_1796669796670.jpg';
+import isoLatheLvl2Img from '../assets/images/iso_lathe_lvl2_1796669786710.jpg';
+import isoMillLvl1Img from '../assets/images/iso_mill_lvl1_1796669788805.jpg';
+import isoMillLvl2Img from '../assets/images/iso_mill_lvl2_1796669799828.jpg';
 import isoMillImg from '../assets/images/iso_mill_machine_1796660382029.jpg';
 import isoQcImg from '../assets/images/iso_qc_inspector_1796660381879.jpg';
 import isoWarehouseImg from '../assets/images/iso_warehouse_fg_1796660396018.jpg';
 import type { AreaSnapshot } from '../engine/replayEngine';
 import type { OfficeState } from '../types/sim';
 
+export type MachineTier = 1 | 2 | 3;
+export type MachineLineId = 'lathe' | 'mill' | 'furnace';
+
+export interface MachineTierPreviewMap {
+  lathe: MachineTier;
+  mill: MachineTier;
+  furnace: MachineTier;
+}
+
+export const DEFAULT_MACHINE_TIERS: MachineTierPreviewMap = {
+  lathe: 3,
+  mill: 3,
+  furnace: 3,
+};
+
+export interface MachineTierAsset {
+  lineId: MachineLineId;
+  tier: MachineTier;
+  name: string;
+  tierLabel: string;
+  eraLabel: string;
+  description: string;
+  humorNote: string;
+  image: string;
+  fileName: string;
+}
+
+export interface MachineTierLine {
+  lineId: MachineLineId;
+  areaId: string;
+  title: string;
+  subtitle: string;
+  tiers: [MachineTierAsset, MachineTierAsset, MachineTierAsset];
+}
+
+export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
+  {
+    lineId: 'lathe',
+    areaId: 'area-cnc-turn',
+    title: 'Токарный участок',
+    subtitle: 'Эволюция от ременного ручного станка до высококлассного ЧПУ',
+    tiers: [
+      {
+        lineId: 'lathe',
+        tier: 1,
+        name: 'Токарный «Мастер-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Ременной ручной привод',
+        description:
+          'Чугунный трудяга на деревянном верстаке, маховички вручную, маслёнка всегда под рукой.',
+        humorNote: 'Токарь крутит штурвал с душой и иногда разговаривает с ремнём.',
+        image: isoLatheLvl1Img,
+        fileName: 'iso_lathe_lvl1_1796669796670.jpg',
+      },
+      {
+        lineId: 'lathe',
+        tier: 2,
+        name: 'Полуавтомат «Токарь-2М»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Защитный кожух и УЦИ',
+        description:
+          'Крепкий цеховой станок с экраном координат, оранжевым кожухом патрона и поддоном стружки.',
+        humorNote: 'Уже не брызгает маслом в директора, а стружка завивается кудряшками.',
+        image: isoLatheLvl2Img,
+        fileName: 'iso_lathe_lvl2_1796669786710.jpg',
+      },
+      {
+        lineId: 'lathe',
+        tier: 3,
+        name: 'ЧПУ Центр «Токарь-Про»',
+        tierLabel: 'Уровень 3 · Флагман',
+        eraLabel: 'Закрытый высокоскоростной ЧПУ',
+        description:
+          'Современный высокопроизводительный токарный центр с автоматическим циклом и герметичной кабиной.',
+        humorNote: 'Стружка летит веером, а оператор только важно поправляет очки.',
+        image: isoCncImg,
+        fileName: 'iso_cnc_lathe_1796660381905.jpg',
+      },
+    ],
+  },
+  {
+    lineId: 'mill',
+    areaId: 'area-mill',
+    title: 'Фрезерный участок',
+    subtitle: 'От классической вертикальной фрезы со штурвалами до ЧПУ-центра',
+    tiers: [
+      {
+        lineId: 'mill',
+        tier: 1,
+        name: 'Фрезер «Кустарь-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Ручная подача по 3 осям',
+        description:
+          'Компактный чугунный вертикальный фрезер, тиски, коробочка фрез и деревянная щётка-смётка.',
+        humorNote: 'Главный датчик точности — прищур мастера и кисточка для стружки.',
+        image: isoMillLvl1Img,
+        fileName: 'iso_mill_lvl1_1796669788805.jpg',
+      },
+      {
+        lineId: 'mill',
+        tier: 2,
+        name: 'Фрезер «Контур-2»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Экран УЦИ и подача СОЖ',
+        description:
+          'Уверенный промышленный фрезер с прозрачным защитным экраном, гибкой лампой и трубкой СОЖ.',
+        humorNote: 'Ловит микроны и аккуратно складывает шестерёнки на деревянный поднос.',
+        image: isoMillLvl2Img,
+        fileName: 'iso_mill_lvl2_1796669799828.jpg',
+      },
+      {
+        lineId: 'mill',
+        tier: 3,
+        name: 'ЧПУ Фрезер «Профи-3»',
+        tierLabel: 'Уровень 3 · Флагман',
+        eraLabel: 'Многоосевой обрабатывающий центр',
+        description:
+          'Высококлассный фрезерный комплекс с быстрой сменой инструмента и точнейшим позиционированием.',
+        humorNote: 'Вырезает пазы так ровно, что ОТК аж грустит — придраться не к чему.',
+        image: isoMillImg,
+        fileName: 'iso_mill_machine_1796660382029.jpg',
+      },
+    ],
+  },
+  {
+    lineId: 'furnace',
+    areaId: 'area-heat',
+    title: 'Термообработка (Печь)',
+    subtitle: 'От уютного кирпичного горна до промышленной камерной печи',
+    tiers: [
+      {
+        lineId: 'furnace',
+        tier: 1,
+        name: 'Горн «Уголёк-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Кирпичный очаг и муфель',
+        description:
+          'Небольшой кирпичный горн с железной трубой, мини-муфельной печкой на столике, щипцами и наковальней.',
+        humorNote: 'Калит сталь душевно, а заодно идеально сушит варежки зимой.',
+        image: isoFurnaceLvl1Img,
+        fileName: 'iso_furnace_lvl1_1796669803215.jpg',
+      },
+      {
+        lineId: 'furnace',
+        tier: 2,
+        name: 'Электропечь «Жар-2»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Камерная печь с тележкой',
+        description:
+          'Клёпаная стальная электропечь с латунным термометром, пультом и откатной тележкой под горячие валы.',
+        humorNote: 'Термист катает светящиеся заготовки, как шеф-повар горячие багеты.',
+        image: isoFurnaceLvl2Img,
+        fileName: 'iso_furnace_lvl2_1796669797251.jpg',
+      },
+      {
+        lineId: 'furnace',
+        tier: 3,
+        name: 'Печь «Термо-Макс 3»',
+        tierLabel: 'Уровень 3 · Флагман',
+        eraLabel: 'Промышленная садка до 8 шт.',
+        description:
+          'Мощная промышленная печь термообработки для полной садки с равномерным прогревом на 1440 минут.',
+        humorNote: 'Настоящая сауна для стали — вмещает целую партию за один заход.',
+        image: isoFurnaceImg,
+        fileName: 'iso_heat_furnace_1796660382589.jpg',
+      },
+    ],
+  },
+];
+
+export const EXTRA_WORKSHOP_MINIATURES = [
+  {
+    id: 'bench',
+    title: 'Слесарный участок',
+    subtitle: 'Ручная доводка и снятие фасок',
+    image: isoBenchImg,
+    fileName: 'iso_bench_fitter_1796660379722.jpg',
+  },
+  {
+    id: 'qc',
+    title: 'Стенд испытаний и ОТК',
+    subtitle: 'Приборы контроля и придирчивая лупа',
+    image: isoQcImg,
+    fileName: 'iso_qc_inspector_1796660381879.jpg',
+  },
+  {
+    id: 'warehouse',
+    title: 'Склад готовой продукции',
+    subtitle: 'Ящики, рохля и отгрузка (+360 мин)',
+    image: isoWarehouseImg,
+    fileName: 'iso_warehouse_fg_1796660396018.jpg',
+  },
+  {
+    id: 'office',
+    title: 'Кабинет директора',
+    subtitle: 'Сейф, зелёная лампа, кофе и красная печать',
+    image: isoDirectorOfficeImg,
+    fileName: 'iso_director_office_1796660687342.jpg',
+  },
+] as const;
+
 export const GAME_IMAGES = {
   cnc: isoCncImg,
+  latheLvl1: isoLatheLvl1Img,
+  latheLvl2: isoLatheLvl2Img,
+  latheLvl3: isoCncImg,
   mill: isoMillImg,
+  millLvl1: isoMillLvl1Img,
+  millLvl2: isoMillLvl2Img,
+  millLvl3: isoMillImg,
   heat: isoFurnaceImg,
+  furnaceLvl1: isoFurnaceLvl1Img,
+  furnaceLvl2: isoFurnaceLvl2Img,
+  furnaceLvl3: isoFurnaceImg,
   bench: isoBenchImg,
   qc: isoQcImg,
   warehouse: isoWarehouseImg,
   directorOffice: isoDirectorOfficeImg,
 } as const;
 
+export function getTieredMachineImage(lineId: MachineLineId, tier: MachineTier): string {
+  const line = MACHINE_TIER_CATALOG.find((l) => l.lineId === lineId);
+  const found = line?.tiers.find((t) => t.tier === tier);
+  return found?.image ?? isoCncImg;
+}
+
 export interface AreaDioramaVisual {
   image: string;
   objectPosition: string;
   nickName: string;
   accentHex: string;
+  tier?: MachineTier;
 }
 
 /**
- * Resolves any catalog areaId to its warm isometric miniature diorama illustration & framing.
+ * Resolves any catalog areaId to its warm isometric miniature diorama illustration & framing,
+ * supporting preview selection of Level 1 / Level 2 / Level 3 machines.
  */
-export function getAreaDioramaVisual(areaId: string, areaName: string): AreaDioramaVisual {
+export function getAreaDioramaVisual(
+  areaId: string,
+  areaName: string,
+  tiers: MachineTierPreviewMap = DEFAULT_MACHINE_TIERS
+): AreaDioramaVisual {
   const id = areaId.toLowerCase();
   const name = areaName.toLowerCase();
 
   if (id.includes('cnc') || name.includes('чпу') || name.includes('токар')) {
     return {
-      image: isoCncImg,
+      image: getTieredMachineImage('lathe', tiers.lathe),
       objectPosition: 'center center',
-      nickName: 'Токарный уголок',
+      nickName: `Токарка · Ур.${tiers.lathe}`,
       accentHex: '#38bdf8',
+      tier: tiers.lathe,
     };
   }
   if (id.includes('mill') || name.includes('фрез')) {
     return {
-      image: isoMillImg,
+      image: getTieredMachineImage('mill', tiers.mill),
       objectPosition: 'center center',
-      nickName: 'Фрезерная мастерская',
+      nickName: `Фрезеровка · Ур.${tiers.mill}`,
       accentHex: '#22d3ee',
+      tier: tiers.mill,
     };
   }
   if (id.includes('heat') || name.includes('терм') || name.includes('печ')) {
     return {
-      image: isoFurnaceImg,
+      image: getTieredMachineImage('furnace', tiers.furnace),
       objectPosition: 'center 52%',
-      nickName: 'Сауна для стали',
+      nickName: `Печь · Ур.${tiers.furnace}`,
       accentHex: '#fb923c',
+      tier: tiers.furnace,
     };
   }
   if (id.includes('bench') || name.includes('слесар')) {

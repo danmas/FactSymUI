@@ -7,6 +7,7 @@ import {
   FastForward,
   FileCode2,
   History,
+  Images,
   Package,
   Play,
   RotateCcw,
@@ -52,6 +53,7 @@ interface GameDirectorDeskPresentationProps {
   onRewind: () => void;
   onDeleteScenario: (id: string) => void;
   onOpenShopReview: (atMinute?: number) => void;
+  onOpenGallery?: () => void;
 }
 
 export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentationProps> = ({
@@ -76,6 +78,7 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
   onRewind,
   onDeleteScenario,
   onOpenShopReview,
+  onOpenGallery,
 }) => {
   const [lastStampedText, setLastStampedText] = useState<string | null>(null);
   const mood = getDirectorMoodQuip(office);
@@ -508,11 +511,23 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
 
           {/* Illustrated Miniature Equipment Catalog */}
           <div className="rounded-xl border border-amber-700/35 bg-[#0B101B] overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-amber-700/30 bg-[#101726] flex items-center gap-2">
-              <ShoppingCart className="w-3.5 h-3.5 text-amber-400" />
-              <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300">
-                Каталог станков-миниатюр
-              </h2>
+            <div className="px-4 py-2.5 border-b border-amber-700/30 bg-[#101726] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="w-3.5 h-3.5 text-amber-400" />
+                <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                  Каталог станков-миниатюр
+                </h2>
+              </div>
+              {onOpenGallery && (
+                <button
+                  type="button"
+                  onClick={onOpenGallery}
+                  className="px-2 py-1 rounded text-[11px] font-mono font-semibold border border-amber-400/60 bg-amber-500/15 text-amber-200 hover:bg-amber-400 hover:text-slate-950 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                >
+                  <Images className="w-3 h-3" />
+                  Все уровни 1–3
+                </button>
+              )}
             </div>
             <div className="divide-y divide-slate-800/70">
               {office.purchases.map((item) => {
