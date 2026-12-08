@@ -24,15 +24,20 @@ import type {
   ScenarioSummary,
 } from '../../types/sim';
 import {
+  ALL_MACHINE_TIERS,
   GAME_IMAGES,
   getDirectorMoodQuip,
   getMachinePurchaseImage,
   MiniaturePartIcon,
+  resolveTieredMachineAsset,
+  type MachineTier,
 } from '../../utils/gameAssets';
 import { formatRubles, getPartTypeStyle } from '../../utils/visualTokens';
 
 interface GameDirectorDeskPresentationProps {
   office: OfficeState;
+  officeTier?: MachineTier;
+  onChangeOfficeTier?: (tier: MachineTier) => void;
   scenarios: ScenarioSummary[];
   partTypeNames: Map<string, string>;
   allTypeIds: string[];
@@ -58,6 +63,8 @@ interface GameDirectorDeskPresentationProps {
 
 export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentationProps> = ({
   office,
+  officeTier = 3,
+  onChangeOfficeTier,
   scenarios,
   partTypeNames,
   allTypeIds,
@@ -82,6 +89,8 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
 }) => {
   const [lastStampedText, setLastStampedText] = useState<string | null>(null);
   const mood = getDirectorMoodQuip(office);
+  const officeAsset = resolveTieredMachineAsset('office', officeTier);
+  const officeHeroImg = officeAsset?.image ?? GAME_IMAGES.directorOffice;
 
   const triggerStampFeedback = (label: string) => {
     setLastStampedText(label);
@@ -94,17 +103,61 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
     <div className="space-y-5">
       {/* Hero Isometric Director's Office Diorama + Shift Control Desk */}
       <div className="grid grid-cols-1 lg:grid-cols-12 border-2 border-amber-500/35 rounded-xl overflow-hidden bg-[#1A1715] game-diorama-stage shadow-2xl">
-        {/* Left: Warm Isometric Cutaway Diorama of Director's Office */}
-        <div className="lg:col-span-7 relative min-h-[250px] sm:min-h-[300px] bg-[#1A1715] overflow-hidden flex items-end">
+        {/* Left: Warm Isometric Cutaway Diorama of Director's Office (Levels 1 → 5) */}
+        <div className="lg:col-span-7 relative min-h-[260px] sm:min-h-[320px] bg-[#1A1715] overflow-hidden flex flex-col justify-between">
           <img
-            src={GAME_IMAGES.directorOffice}
-            alt="Изометрический кабинет директора завода"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            src={officeHeroImg}
+            alt={officeAsset?.name ?? 'Изометрический кабинет директора завода'}
+            className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-300"
             draggable={false}
           />
           {/* Subtle warm studio vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1A1715] via-[#1A1715]/25 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1A1715]/40 via-transparent to-[#1A1715]/60 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1A1715] via-[#1A1715]/20 to-[#1A1715]/55 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1A1715]/35 via-transparent to-[#1A1715]/55 pointer-events-none" />
+
+          {/* Top Bar: Office Level Name + Instant Tier Switcher (1 → 5) */}
+          <div className="relative z-10 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-2.5 py-1 rounded-md border border-amber-500/45 bg-[#1B1613]/88 backdrop-blur-sm text-[11px] font-mono text-amber-100 flex items-center gap-2">
+              <span
+                className={`font-bold ${
+                  officeTier === 5
+                    ? 'text-purple-300'
+                    : officeTier === 4
+                      ? 'text-cyan-300'
+                      : 'text-amber-300'
+                }`}
+              >
+                Ур.{officeTier}
+              </span>
+              <span className="text-amber-100/90 truncate max-w-[220px] sm:max-w-none">
+                {officeAsset?.name ?? 'Кабинет директора'}
+              </span>
+            </div>
+
+            {onChangeOfficeTier && (
+              <div className="flex items-center rounded-md border border-amber-600/50 bg-[#151210]/90 backdrop-blur-sm overflow-hidden text-[11px] font-mono">
+                {ALL_MACHINE_TIERS.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => onChangeOfficeTier(t)}
+                    title={`Примерить кабинет Уровня ${t}`}
+                    className={`px-2 py-1 border-l first:border-l-0 border-amber-800/50 transition-colors cursor-pointer ${
+                      officeTier === t
+                        ? t === 5
+                          ? 'bg-purple-400 text-[#15101c] font-bold'
+                          : t === 4
+                            ? 'bg-cyan-400 text-[#0c1820] font-bold'
+                            : 'bg-amber-400 text-[#1A1510] font-bold'
+                        : 'text-amber-200/80 hover:bg-amber-500/20 hover:text-white'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Floating Coffee Steam & Mood Plaque */}
           <div className="relative z-10 w-full p-4 flex flex-wrap items-end justify-between gap-3">

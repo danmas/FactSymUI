@@ -6,6 +6,10 @@ import isoBenchLvl5Img from '../assets/images/iso_bench_lvl5_1796713154871.jpg';
 import isoBenchImg from '../assets/images/iso_bench_fitter_1796660379722.jpg';
 import isoCncImg from '../assets/images/iso_cnc_lathe_1796660381905.jpg';
 import isoDirectorOfficeImg from '../assets/images/iso_director_office_1796660687342.jpg';
+import isoOfficeLvl1Img from '../assets/images/iso_office_lvl1_1796723726078.jpg';
+import isoOfficeLvl2Img from '../assets/images/iso_office_lvl2_1796723726251.jpg';
+import isoOfficeLvl4Img from '../assets/images/iso_office_lvl4_1796723729822.jpg';
+import isoOfficeLvl5Img from '../assets/images/iso_office_lvl5_1796723734181.jpg';
 import isoFurnaceLvl1Img from '../assets/images/iso_furnace_lvl1_1796669803215.jpg';
 import isoFurnaceLvl2Img from '../assets/images/iso_furnace_lvl2_1796669797251.jpg';
 import isoFurnaceLvl4Img from '../assets/images/iso_furnace_lvl4_1796710288884.jpg';
@@ -34,7 +38,7 @@ import type { AreaSnapshot } from '../engine/replayEngine';
 import type { OfficeState } from '../types/sim';
 
 export type MachineTier = 1 | 2 | 3 | 4 | 5;
-export type MachineLineId = 'lathe' | 'mill' | 'furnace' | 'bench' | 'qc' | 'warehouse';
+export type MachineLineId = 'lathe' | 'mill' | 'furnace' | 'bench' | 'qc' | 'warehouse' | 'office';
 
 export const ALL_MACHINE_TIERS: MachineTier[] = [1, 2, 3, 4, 5];
 
@@ -45,6 +49,7 @@ export interface MachineTierPreviewMap {
   bench: MachineTier;
   qc: MachineTier;
   warehouse: MachineTier;
+  office: MachineTier;
 }
 
 export const DEFAULT_MACHINE_TIERS: MachineTierPreviewMap = {
@@ -54,6 +59,7 @@ export const DEFAULT_MACHINE_TIERS: MachineTierPreviewMap = {
   bench: 3,
   qc: 3,
   warehouse: 3,
+  office: 3,
 };
 
 export interface MachineTierAsset {
@@ -492,17 +498,76 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       },
     ],
   },
-];
-
-export const EXTRA_WORKSHOP_MINIATURES = [
   {
-    id: 'office',
-    title: 'Кабинет директора',
-    subtitle: 'Сейф, зелёная лампа, дымящийся кофе и красная печать',
-    image: isoDirectorOfficeImg,
-    fileName: 'iso_director_office_1796660687342.jpg',
+    lineId: 'office',
+    category: 'support',
+    areaId: 'office',
+    title: 'Кабинет директора (Штаб управления)',
+    subtitle: 'От тесной бытовки мастера со счётами до орбитального командного мостика с робо-бариста',
+    tiers: [
+      {
+        lineId: 'office',
+        tier: 1,
+        name: 'Каморка мастера «Старт-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Счёты, дисковый телефон и лампочка',
+        description:
+          'Уютный кирпично-фанерный угол в цеху: потрёпанный стол, табуретка, зелёный термос, дисковый телефон, счёты и кактус в консервной банке.',
+        humorNote: 'Главный финансовый инструмент — счёты и железная шкатулка под столом.',
+        image: isoOfficeLvl1Img,
+        fileName: 'iso_office_lvl1_1796723726078.jpg',
+      },
+      {
+        lineId: 'office',
+        tier: 2,
+        name: 'Контора цеха «План-2»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Печатная машинка, калькулятор и картотека',
+        description:
+          'Крепкая контора начальника с окном в цех, пробковой доской планов, картотекой папок, вентилятором и заварочным чайником.',
+        humorNote: 'Картотека трещит от заказов, а чайник закипает ровно к началу смены.',
+        image: isoOfficeLvl2Img,
+        fileName: 'iso_office_lvl2_1796723726251.jpg',
+      },
+      {
+        lineId: 'office',
+        tier: 3,
+        name: 'Кабинет директора «Классик-3»',
+        tierLabel: 'Уровень 3 · Флагман',
+        eraLabel: 'Дубовый стол, зелёная лампа и сейф',
+        description:
+          'Солидный директорский кабинет с дубовым столом, зелёной лампой, красной печатью, ароматным эспрессо и надёжным стальным сейфом.',
+        humorNote: 'Красная печать «В ЦЕХ!» работает быстрее любого приказа.',
+        image: isoDirectorOfficeImg,
+        fileName: 'iso_director_office_1796660687342.jpg',
+      },
+      {
+        lineId: 'office',
+        tier: 4,
+        name: 'Штаб корпорации «Правление-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Панорамное стекло, KPI-стена и кофемашина',
+        description:
+          'Дизайнерский кабинет из ореха и стекла с видом на робо-цех, изогнутыми мониторами, биометрическим сейфом, бонсаем и хромированной кофемашиной.',
+        humorNote: 'Директор пьёт идеальный капучино, наблюдая за ростом графиков в прямом эфире.',
+        image: isoOfficeLvl4Img,
+        fileName: 'iso_office_lvl4_1796723729822.jpg',
+      },
+      {
+        lineId: 'office',
+        tier: 5,
+        name: 'Командный мостик «Орбита-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: 'Голо-макет завода, квантовый сейф и дрон-бариста',
+        description:
+          'Футуристический панорамный мостик с парящей консолью, золотой 3D-голограммой завода, квантовым сейфом и летающим мини-дроном с кружкой кофе.',
+        humorNote: 'Дрон-официант подаёт кофе без расплёскивания даже в невесомости.',
+        image: isoOfficeLvl5Img,
+        fileName: 'iso_office_lvl5_1796723734181.jpg',
+      },
+    ],
   },
-] as const;
+];
 
 export const GAME_IMAGES = {
   cnc: isoCncImg,
@@ -542,6 +607,11 @@ export const GAME_IMAGES = {
   warehouseLvl4: isoWarehouseLvl4Img,
   warehouseLvl5: isoWarehouseLvl5Img,
   directorOffice: isoDirectorOfficeImg,
+  officeLvl1: isoOfficeLvl1Img,
+  officeLvl2: isoOfficeLvl2Img,
+  officeLvl3: isoDirectorOfficeImg,
+  officeLvl4: isoOfficeLvl4Img,
+  officeLvl5: isoOfficeLvl5Img,
 } as const;
 
 /**

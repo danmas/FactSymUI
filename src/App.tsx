@@ -105,6 +105,7 @@ export default function App() {
       bench: tier,
       qc: tier,
       warehouse: tier,
+      office: tier,
     });
   };
 
@@ -566,6 +567,8 @@ export default function App() {
           <DirectorOfficeView
             dataset={timelineIndex.dataset}
             presentationMode={presentationMode}
+            officeTier={previewTiers.office}
+            onChangeOfficeTier={(tier) => handleChangePreviewTier('office', tier)}
             onOpenGallery={() => setMachineGalleryOpen(true)}
             onOpenShopReview={(atMin) => {
               if (atMin !== undefined) setMinute(Math.min(timelineIndex.maxMinute, atMin));

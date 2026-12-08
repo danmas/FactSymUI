@@ -24,12 +24,15 @@ import type {
   PresentationMode,
   ScenarioSummary,
 } from '../../types/sim';
+import type { MachineTier } from '../../utils/gameAssets';
 import { formatRubles } from '../../utils/visualTokens';
 import { GameDirectorDeskPresentation } from './GameDirectorDeskPresentation';
 
 interface DirectorOfficeViewProps {
   dataset: LoadedDataset;
   presentationMode?: PresentationMode;
+  officeTier?: MachineTier;
+  onChangeOfficeTier?: (tier: MachineTier) => void;
   onOpenShopReview: (atMinute?: number) => void;
   onLiveDatasetLoaded: (dataset: LoadedDataset) => void;
   onOpenGallery?: () => void;
@@ -192,6 +195,8 @@ function buildInitialOfflineOffice(dataset: LoadedDataset): OfficeState {
 export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   dataset,
   presentationMode = 'simulator',
+  officeTier = 3,
+  onChangeOfficeTier,
   onOpenShopReview,
   onLiveDatasetLoaded,
   onOpenGallery,
@@ -652,6 +657,8 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
     return (
       <GameDirectorDeskPresentation
         office={office}
+        officeTier={officeTier}
+        onChangeOfficeTier={onChangeOfficeTier}
         scenarios={scenarios}
         partTypeNames={partTypeNames}
         allTypeIds={allTypeIds}
