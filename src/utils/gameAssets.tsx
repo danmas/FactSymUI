@@ -1,4 +1,6 @@
 import React from 'react';
+import isoBenchLvl1Img from '../assets/images/iso_bench_lvl1_1796713154536.jpg';
+import isoBenchLvl5Img from '../assets/images/iso_bench_lvl5_1796713154871.jpg';
 import isoBenchImg from '../assets/images/iso_bench_fitter_1796660379722.jpg';
 import isoCncImg from '../assets/images/iso_cnc_lathe_1796660381905.jpg';
 import isoDirectorOfficeImg from '../assets/images/iso_director_office_1796660687342.jpg';
@@ -16,13 +18,17 @@ import isoMillLvl2Img from '../assets/images/iso_mill_lvl2_1796669799828.jpg';
 import isoMillLvl4Img from '../assets/images/iso_mill_lvl4_1796710287823.jpg';
 import isoMillLvl5Img from '../assets/images/iso_mill_lvl5_1796710288970.jpg';
 import isoMillImg from '../assets/images/iso_mill_machine_1796660382029.jpg';
+import isoQcLvl1Img from '../assets/images/iso_qc_lvl1_1796713158782.jpg';
+import isoQcLvl5Img from '../assets/images/iso_qc_lvl5_1796713159742.jpg';
 import isoQcImg from '../assets/images/iso_qc_inspector_1796660381879.jpg';
+import isoWarehouseLvl1Img from '../assets/images/iso_warehouse_lvl1_1796713160814.jpg';
+import isoWarehouseLvl5Img from '../assets/images/iso_warehouse_lvl5_1796713159784.jpg';
 import isoWarehouseImg from '../assets/images/iso_warehouse_fg_1796660396018.jpg';
 import type { AreaSnapshot } from '../engine/replayEngine';
 import type { OfficeState } from '../types/sim';
 
 export type MachineTier = 1 | 2 | 3 | 4 | 5;
-export type MachineLineId = 'lathe' | 'mill' | 'furnace';
+export type MachineLineId = 'lathe' | 'mill' | 'furnace' | 'bench' | 'qc' | 'warehouse';
 
 export const ALL_MACHINE_TIERS: MachineTier[] = [1, 2, 3, 4, 5];
 
@@ -30,12 +36,18 @@ export interface MachineTierPreviewMap {
   lathe: MachineTier;
   mill: MachineTier;
   furnace: MachineTier;
+  bench: MachineTier;
+  qc: MachineTier;
+  warehouse: MachineTier;
 }
 
 export const DEFAULT_MACHINE_TIERS: MachineTierPreviewMap = {
   lathe: 3,
   mill: 3,
   furnace: 3,
+  bench: 3,
+  qc: 3,
+  warehouse: 3,
 };
 
 export interface MachineTierAsset {
@@ -52,6 +64,7 @@ export interface MachineTierAsset {
 
 export interface MachineTierLine {
   lineId: MachineLineId;
+  category: 'production' | 'support';
   areaId: string;
   title: string;
   subtitle: string;
@@ -61,6 +74,7 @@ export interface MachineTierLine {
 export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
   {
     lineId: 'lathe',
+    category: 'production',
     areaId: 'area-cnc-turn',
     title: 'Токарный участок',
     subtitle: 'Эволюция от ременного ручного станка до квантово-лазерной левитации',
@@ -129,6 +143,7 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
   },
   {
     lineId: 'mill',
+    category: 'production',
     areaId: 'area-mill',
     title: 'Фрезерный участок',
     subtitle: 'От классической вертикальной фрезы со штурвалами до голографического фаб-купола',
@@ -197,6 +212,7 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
   },
   {
     lineId: 'furnace',
+    category: 'production',
     areaId: 'area-heat',
     title: 'Термообработка (Печь)',
     subtitle: 'От уютного кирпичного горна до карманного плазменного мини-солнца',
@@ -263,34 +279,148 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       },
     ],
   },
+  {
+    lineId: 'bench',
+    category: 'support',
+    areaId: 'area-bench',
+    title: 'Слесарный участок',
+    subtitle: 'От старого деревянного верстака с тисками до парных роборучек-полировщиков',
+    tiers: [
+      {
+        lineId: 'bench',
+        tier: 1,
+        name: 'Верстак «Напильник-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Тиски, ножовка и табуретка',
+        description:
+          'Уютный деревянный верстак с чугунными тисками, доской напильников, латунным штангенциркулем и лампой на прищепке.',
+        humorNote: 'Главное правило слесаря: если деталь не лезет — доработать напильником.',
+        image: isoBenchLvl1Img,
+        fileName: 'iso_bench_lvl1_1796713154536.jpg',
+      },
+      {
+        lineId: 'bench',
+        tier: 3,
+        name: 'Пост «Мастер-Слесарь»',
+        tierLabel: 'Уровень 3 · Цеховой',
+        eraLabel: 'Оснащённый верстак мастера',
+        description:
+          'Полноценное слесарное место со специнструментом, освещением и опытным мастером ручной доводки.',
+        humorNote: 'Снимает фаску с закрытыми глазами и варит самый вкусный чай в цеху.',
+        image: isoBenchImg,
+        fileName: 'iso_bench_fitter_1796660379722.jpg',
+      },
+      {
+        lineId: 'bench',
+        tier: 5,
+        name: 'Робо-финиш «Блеск-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: 'Две роборуки + голо-чертёж',
+        description:
+          'Капсула точной финишной обработки: две микро-роборуки полируют левитирующий корпус по голографической схеме.',
+        humorNote: 'Детали выходят настолько блестящими, что директор использует их вместо зеркала.',
+        image: isoBenchLvl5Img,
+        fileName: 'iso_bench_lvl5_1796713154871.jpg',
+      },
+    ],
+  },
+  {
+    lineId: 'qc',
+    category: 'support',
+    areaId: 'area-test',
+    title: 'Испытательный стенд и ОТК',
+    subtitle: 'От весов с гирьками и красной печати до 3D-лазерной голографической метрологии',
+    tiers: [
+      {
+        lineId: 'qc',
+        tier: 1,
+        name: 'Стол ОТК «Лупа-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Манометры, весы и штамп',
+        description:
+          'Деревянный стол приёмки с латунными манометрами, чашечными весами, лупой на кронштейне, журналом и красной печатью.',
+        humorNote: 'Штамп «ГОДЕН» ставится с таким стуком, что слышно даже в бухгалтерии.',
+        image: isoQcLvl1Img,
+        fileName: 'iso_qc_lvl1_1796713158782.jpg',
+      },
+      {
+        lineId: 'qc',
+        tier: 3,
+        name: 'Стенд «Осциллограф-3»',
+        tierLabel: 'Уровень 3 · Цеховой',
+        eraLabel: 'Приборный стенд и контролёр',
+        description:
+          'Классический испытательный стенд с осциллографом, датчиками давления и придирчивым инспектором ОТК.',
+        humorNote: 'Найдёт царапину в три микрона даже в полной темноте.',
+        image: isoQcImg,
+        fileName: 'iso_qc_inspector_1796660381879.jpg',
+      },
+      {
+        lineId: 'qc',
+        tier: 5,
+        name: 'Сканер-купол «Спектр-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: '3D-лазерный рентген-контроль',
+        description:
+          'Хрустальный испытательный купол с объёмной лазерной сеткой, парящим зондом-сканером и голографическими графиками.',
+        humorNote: 'Просвечивает деталь до каждого атома — обмануть ОТК теперь физически невозможно.',
+        image: isoQcLvl5Img,
+        fileName: 'iso_qc_lvl5_1796713159742.jpg',
+      },
+    ],
+  },
+  {
+    lineId: 'warehouse',
+    category: 'support',
+    areaId: 'area-fg',
+    title: 'Склад готовой продукции',
+    subtitle: 'От деревянного навеса с двуколкой до автоматического дрон-хаба отгрузки',
+    tiers: [
+      {
+        lineId: 'warehouse',
+        tier: 1,
+        name: 'Навес «Амбар-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Деревянные ящики и двуколка',
+        description:
+          'Уютный дощатый склад под шиферным навесом с фонарём, сколоченными ящиками, поддоном и красной ручной тележкой.',
+        humorNote: 'Кладовщик знает каждый ящик в лицо и пересчитывает их под светом фонаря.',
+        image: isoWarehouseLvl1Img,
+        fileName: 'iso_warehouse_lvl1_1796713160814.jpg',
+      },
+      {
+        lineId: 'warehouse',
+        tier: 3,
+        name: 'Склад «Логист-3»',
+        tierLabel: 'Уровень 3 · Цеховой',
+        eraLabel: 'Стеллажи и рохля (+360 мин)',
+        description:
+          'Организованный цеховой склад готовой продукции с паллетами, маркированными ящиками и гидравлической тележкой.',
+        humorNote: 'Готовые заказы ждут отгрузку ровно 360 минут — ни минутой раньше!',
+        image: isoWarehouseImg,
+        fileName: 'iso_warehouse_fg_1796660396018.jpg',
+      },
+      {
+        lineId: 'warehouse',
+        tier: 5,
+        name: 'Дрон-хаб «Орбита-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: 'Смарт-ячейки и грузовые дроны',
+        description:
+          'Высотный роботизированный склад со светящимися шестиугольными капсулами, автономными роверами и квадро-дроном доставки.',
+        humorNote: 'Дрон доставляет ящик заказчику так тихо, что курьер остаётся без чаевых.',
+        image: isoWarehouseLvl5Img,
+        fileName: 'iso_warehouse_lvl5_1796713159784.jpg',
+      },
+    ],
+  },
 ];
 
 export const EXTRA_WORKSHOP_MINIATURES = [
   {
-    id: 'bench',
-    title: 'Слесарный участок',
-    subtitle: 'Ручная доводка и снятие фасок',
-    image: isoBenchImg,
-    fileName: 'iso_bench_fitter_1796660379722.jpg',
-  },
-  {
-    id: 'qc',
-    title: 'Стенд испытаний и ОТК',
-    subtitle: 'Приборы контроля и придирчивая лупа',
-    image: isoQcImg,
-    fileName: 'iso_qc_inspector_1796660381879.jpg',
-  },
-  {
-    id: 'warehouse',
-    title: 'Склад готовой продукции',
-    subtitle: 'Ящики, рохля и отгрузка (+360 мин)',
-    image: isoWarehouseImg,
-    fileName: 'iso_warehouse_fg_1796660396018.jpg',
-  },
-  {
     id: 'office',
     title: 'Кабинет директора',
-    subtitle: 'Сейф, зелёная лампа, кофе и красная печать',
+    subtitle: 'Сейф, зелёная лампа, дымящийся кофе и красная печать',
     image: isoDirectorOfficeImg,
     fileName: 'iso_director_office_1796660687342.jpg',
   },
@@ -316,15 +446,43 @@ export const GAME_IMAGES = {
   furnaceLvl4: isoFurnaceLvl4Img,
   furnaceLvl5: isoFurnaceLvl5Img,
   bench: isoBenchImg,
+  benchLvl1: isoBenchLvl1Img,
+  benchLvl5: isoBenchLvl5Img,
   qc: isoQcImg,
+  qcLvl1: isoQcLvl1Img,
+  qcLvl5: isoQcLvl5Img,
   warehouse: isoWarehouseImg,
+  warehouseLvl1: isoWarehouseLvl1Img,
+  warehouseLvl5: isoWarehouseLvl5Img,
   directorOffice: isoDirectorOfficeImg,
 } as const;
 
-export function getTieredMachineImage(lineId: MachineLineId, tier: MachineTier): string {
+/**
+ * Resolves exact or nearest available tier asset for any workshop line.
+ */
+export function resolveTieredMachineAsset(
+  lineId: MachineLineId,
+  requestedTier: MachineTier
+): MachineTierAsset | null {
   const line = MACHINE_TIER_CATALOG.find((l) => l.lineId === lineId);
-  const found = line?.tiers.find((t) => t.tier === tier);
-  return found?.image ?? isoCncImg;
+  if (!line || line.tiers.length === 0) return null;
+  const exact = line.tiers.find((t) => t.tier === requestedTier);
+  if (exact) return exact;
+  // Nearest tier fallback (e.g. L2 -> L3 or L4 -> L5 for 3-stage support areas)
+  let best = line.tiers[0];
+  let bestDist = Math.abs(best.tier - requestedTier);
+  for (const item of line.tiers) {
+    const d = Math.abs(item.tier - requestedTier);
+    if (d < bestDist || (d === bestDist && item.tier > best.tier)) {
+      best = item;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
+export function getTieredMachineImage(lineId: MachineLineId, tier: MachineTier): string {
+  return resolveTieredMachineAsset(lineId, tier)?.image ?? isoCncImg;
 }
 
 export interface AreaDioramaVisual {
@@ -337,7 +495,7 @@ export interface AreaDioramaVisual {
 
 /**
  * Resolves any catalog areaId to its warm isometric miniature diorama illustration & framing,
- * supporting preview selection of Level 1 / Level 2 / Level 3 machines.
+ * supporting preview selection of Levels 1–5 across all 7 shopfloor areas.
  */
 export function getAreaDioramaVisual(
   areaId: string,
@@ -348,61 +506,75 @@ export function getAreaDioramaVisual(
   const name = areaName.toLowerCase();
 
   if (id.includes('cnc') || name.includes('чпу') || name.includes('токар')) {
+    const asset = resolveTieredMachineAsset('lathe', tiers.lathe);
     return {
-      image: getTieredMachineImage('lathe', tiers.lathe),
+      image: asset?.image ?? isoCncImg,
       objectPosition: 'center center',
-      nickName: `Токарка · Ур.${tiers.lathe}`,
+      nickName: `Токарка · Ур.${asset?.tier ?? tiers.lathe}`,
       accentHex: '#38bdf8',
-      tier: tiers.lathe,
+      tier: asset?.tier ?? tiers.lathe,
     };
   }
   if (id.includes('mill') || name.includes('фрез')) {
+    const asset = resolveTieredMachineAsset('mill', tiers.mill);
     return {
-      image: getTieredMachineImage('mill', tiers.mill),
+      image: asset?.image ?? isoMillImg,
       objectPosition: 'center center',
-      nickName: `Фрезеровка · Ур.${tiers.mill}`,
+      nickName: `Фрезеровка · Ур.${asset?.tier ?? tiers.mill}`,
       accentHex: '#22d3ee',
-      tier: tiers.mill,
+      tier: asset?.tier ?? tiers.mill,
     };
   }
   if (id.includes('heat') || name.includes('терм') || name.includes('печ')) {
+    const asset = resolveTieredMachineAsset('furnace', tiers.furnace);
     return {
-      image: getTieredMachineImage('furnace', tiers.furnace),
+      image: asset?.image ?? isoFurnaceImg,
       objectPosition: 'center 52%',
-      nickName: `Печь · Ур.${tiers.furnace}`,
+      nickName: `Печь · Ур.${asset?.tier ?? tiers.furnace}`,
       accentHex: '#fb923c',
-      tier: tiers.furnace,
+      tier: asset?.tier ?? tiers.furnace,
     };
   }
   if (id.includes('bench') || name.includes('слесар')) {
+    const asset = resolveTieredMachineAsset('bench', tiers.bench);
     return {
-      image: isoBenchImg,
-      objectPosition: 'center 45%',
-      nickName: 'Золотые напильники',
+      image: asset?.image ?? isoBenchImg,
+      objectPosition: 'center 48%',
+      nickName: `Слесарка · Ур.${asset?.tier ?? tiers.bench}`,
       accentHex: '#fbbf24',
+      tier: asset?.tier ?? tiers.bench,
     };
   }
   if (id.includes('test') || name.includes('испыт') || name.includes('стенд')) {
+    const asset = resolveTieredMachineAsset('qc', tiers.qc);
+    const resolvedTier = asset?.tier ?? tiers.qc;
     return {
-      image: isoQcImg,
-      objectPosition: '28% 50%',
-      nickName: 'Стенд «На прочность»',
+      image: asset?.image ?? isoQcImg,
+      objectPosition: resolvedTier === 3 ? '28% 50%' : 'center 48%',
+      nickName: `Стенд · Ур.${resolvedTier}`,
       accentHex: '#c084fc',
+      tier: resolvedTier,
     };
   }
   if (id.includes('final') || name.includes('отк') || name.includes('приём') || name.includes('контрол')) {
+    const asset = resolveTieredMachineAsset('qc', tiers.qc);
+    const resolvedTier = asset?.tier ?? tiers.qc;
     return {
-      image: isoQcImg,
-      objectPosition: '76% 45%',
-      nickName: 'Придирчивый ОТК',
+      image: asset?.image ?? isoQcImg,
+      objectPosition: resolvedTier === 3 ? '76% 45%' : 'center 52%',
+      nickName: `ОТК · Ур.${resolvedTier}`,
       accentHex: '#a78bfa',
+      tier: resolvedTier,
     };
   }
+  const whAsset = resolveTieredMachineAsset('warehouse', tiers.warehouse);
+  const whTier = whAsset?.tier ?? tiers.warehouse;
   return {
-    image: isoWarehouseImg,
+    image: whAsset?.image ?? isoWarehouseImg,
     objectPosition: 'center 52%',
-    nickName: 'Склад-отгрузка',
+    nickName: `Склад · Ур.${whTier}`,
     accentHex: '#34d399',
+    tier: whTier,
   };
 }
 

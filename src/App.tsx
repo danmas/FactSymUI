@@ -98,7 +98,14 @@ export default function App() {
   };
 
   const handleSetAllPreviewTiers = (tier: MachineTier) => {
-    setPreviewTiers({ lathe: tier, mill: tier, furnace: tier });
+    setPreviewTiers({
+      lathe: tier,
+      mill: tier,
+      furnace: tier,
+      bench: tier,
+      qc: tier,
+      warehouse: tier,
+    });
   };
 
   useEffect(() => {
