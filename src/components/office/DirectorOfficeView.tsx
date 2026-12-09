@@ -316,7 +316,18 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
     setPaceBusy(true);
     setPaceNotice(null);
     try {
-      const next = await simApi.setPace(liveSessionId, scale);
+      let next = await simApi.setPace(liveSessionId, scale);
+      // Нажатие темпа означает «хочу, чтобы время шло быстрее». Если часы стоят
+      // — после паузы, после просмотра записи или на старте партии, — одного
+      // множителя мало: минута остаётся на месте, и кнопка выглядит сломанной.
+      // Поэтому темп сам пускает время. Остановить его по-прежнему можно
+      // паузой: она рядом и остаётся единственным способом встать.
+      if (!next.running) {
+        next = await simApi.startClock(liveSessionId);
+        if (next.timeScale !== scale) {
+          next = await simApi.setPace(liveSessionId, scale);
+        }
+      }
       clockRunningRef.current = next.running;
       setClock(next);
       setMinuteFromClock(next);
