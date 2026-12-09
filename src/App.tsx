@@ -386,7 +386,10 @@ export default function App() {
   const criticalAlertsCount = alerts.filter((a) => a.severity === 'critical').length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07090F] text-slate-100">
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ backgroundColor: 'var(--sim-bg-canvas)', color: 'var(--sim-svg-text)' }}
+    >
       {/* 3-Zone Top Header Bar (Wordmark — Navigation — Primary Alert Action) */}
       <header className="sticky top-0 z-40 h-14 border-b border-slate-800 bg-[#0A0E17]/95 backdrop-blur-sm px-4 lg:px-6 flex items-center justify-between gap-4">
         {/* Left: Brand Wordmark */}
@@ -516,7 +519,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setTheme('industrial')}
-              title="Графит-Янтарь — индустриальная консоль"
+              title="Цех — тёплая тёмная, заводская консоль"
               className={`px-2 py-1.5 text-[11px] font-mono border-l border-slate-800 flex items-center gap-1 whitespace-nowrap transition-colors ${
                 theme === 'industrial'
                   ? 'bg-cyan-500/20 text-cyan-200'
@@ -524,7 +527,7 @@ export default function App() {
               }`}
             >
               <Cpu className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Графит</span>
+              <span className="hidden lg:inline">Цех</span>
             </button>
           </div>
 

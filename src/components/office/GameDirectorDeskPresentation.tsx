@@ -143,14 +143,20 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
             </div>
 
             {onChangeOfficeTier && (
-              <div className="flex items-center rounded-md border border-amber-600/50 bg-[#151210]/90 backdrop-blur-sm overflow-hidden text-[11px] font-mono">
+              <div
+                className="flex items-center rounded-md border border-amber-600/50 bg-[#151210]/90 backdrop-blur-sm overflow-hidden text-[11px] font-mono"
+                title="Витрина кабинета: меняет только внешний вид, не влияет на расчёт модели"
+              >
+                <span className="px-2 py-1 text-[10px] text-amber-200/65 hidden sm:inline">
+                  Витрина:
+                </span>
                 {ALL_MACHINE_TIERS.map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => onChangeOfficeTier(t)}
-                    title={`Примерить кабинет Уровня ${t}`}
-                    className={`px-2 py-1 border-l first:border-l-0 border-amber-800/50 transition-colors cursor-pointer ${
+                    title={`Витрина: примерить кабинет Уровня ${t} (только внешний вид)`}
+                    className={`px-2 py-1 border-l border-amber-800/50 transition-colors cursor-pointer ${
                       officeTier === t
                         ? t === 5
                           ? 'bg-purple-400 text-[#15101c] font-bold'
@@ -181,7 +187,7 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
                   {mood.title}
                 </span>
                 <span className="text-[10px] font-mono text-amber-200/60 ml-auto">
-                  Смена {office.shift + 1}/{office.horizonShifts}
+                  Смена {office.shift + 1}/{office.horizonShifts ?? 12}
                 </span>
               </div>
               <p className="text-xs text-amber-100/90 mt-1 leading-relaxed">{mood.quote}</p>
@@ -697,7 +703,7 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
                     key={`${j.at}-${idx}`}
                     className="flex items-start justify-between gap-2 text-slate-300 border-b border-slate-800/50 pb-1.5"
                   >
-                    <span>{j.summary}</span>
+                    <span>{j.summary ?? j.type ?? 'Решение кабинета'}</span>
                     <span className="text-slate-500 tabular-nums shrink-0">м.{j.at}</span>
                   </div>
                 ))

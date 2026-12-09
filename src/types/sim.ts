@@ -331,12 +331,12 @@ export interface OfficeState {
   layer?: string;
   shift: number;
   minute: number;
-  horizonShifts: number;
+  horizonShifts?: number;
   warehouse: {
     capacity: number;
     stored: number;
     filled: number;
-    orders: string[];
+    orders: Array<string | { orderId: string; pickupAt?: number; pieces?: number }>;
   };
   money: {
     balance: number;
@@ -355,9 +355,9 @@ export interface OfficeState {
   outcome: FilmOutcome | null;
   journal: Array<{
     at: number;
-    shift: number;
-    type: string;
-    summary: string;
+    shift?: number;
+    type?: string;
+    summary?: string;
   }>;
 }
 

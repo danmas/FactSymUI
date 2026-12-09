@@ -32,6 +32,9 @@ html[data-theme="obsidian"] {
   --sim-border: #1e293b;
   --sim-border-strong: #334155;
   --sim-accent-primary: #22d3ee;
+  --sim-route-line: #38bdf8;
+  --sim-machine-core: #22d3ee;
+  --sim-machine-charge: #fb923c;
   --sim-scrubber-track: #162033;
   --sim-ring-track: #1e293b;
   --sim-ring-idle: #334155;
@@ -53,6 +56,9 @@ html[data-theme="daylight"] {
   --sim-border: #cbd5e1;
   --sim-border-strong: #94a3b8;
   --sim-accent-primary: #0284c7;
+  --sim-route-line: #0369a1;
+  --sim-machine-core: #0284c7;
+  --sim-machine-charge: #c2410c;
   --sim-scrubber-track: #cbd5e1;
   --sim-ring-track: #e2e8f0;
   --sim-ring-idle: #cbd5e1;
@@ -74,6 +80,9 @@ html[data-theme="industrial"] {
   --sim-border: #332e26;
   --sim-border-strong: #4b4337;
   --sim-accent-primary: #f59e0b;
+  --sim-route-line: #fbbf24;
+  --sim-machine-core: #f59e0b;
+  --sim-machine-charge: #fb923c;
   --sim-scrubber-track: #2a2620;
   --sim-ring-track: #332e26;
   --sim-ring-idle: #4b4337;

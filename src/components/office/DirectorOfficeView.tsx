@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
@@ -222,6 +222,9 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   // и GET /clock вместе дают двух хозяев у одной минуты.
   const [clock, setClock] = useState<ClockState | null>(null);
   const [clockBusy, setClockBusy] = useState(false);
+  // Реф, чтобы ставить партию на паузу при уходе без добавления clock в зависимости эффекта.
+  const clockRunningRef = useRef(false);
+  clockRunningRef.current = Boolean(clock?.running);
   const [apiBusy, setApiBusy] = useState(false);
   const [apiStatusMsg, setApiStatusMsg] = useState<string | null>(null);
   const [openApiInfo, setOpenApiInfo] = useState<{
@@ -245,7 +248,8 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   };
 
   // Опрос часов: единственный источник минуты в живом режиме. Работает только
-  // при живой сессии — без неё времени не существует.
+  // при живой сессии — без неё времени не существует. При уходе с экрана
+  // ставим живую партию на паузу (ENGINE-CHANGES.md §5).
   useEffect(() => {
     if (!liveSessionId) return;
     let cancelled = false;
@@ -253,6 +257,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       try {
         const next = await simApi.getClock(liveSessionId);
         if (cancelled) return;
+        clockRunningRef.current = next.running;
         setClock(next);
         setMinuteFromClock(next);
       } catch {
@@ -265,6 +270,12 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      if (clockRunningRef.current) {
+        clockRunningRef.current = false;
+        void simApi.pauseClock(liveSessionId).catch(() => {
+          // Безопасная остановка при уходе с экрана; сбой сети не блокирует навигацию.
+        });
+      }
     };
   }, [liveSessionId]);
 
@@ -276,6 +287,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       const next = clock?.running
         ? await simApi.pauseClock(liveSessionId)
         : await simApi.startClock(liveSessionId);
+      clockRunningRef.current = next.running;
       setClock(next);
       setMinuteFromClock(next);
       setApiStatusMsg(next.running ? 'Часы партии идут.' : 'Часы партии стоят.');
@@ -284,6 +296,15 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
     } finally {
       setClockBusy(false);
     }
+  };
+
+  /** Уход в разбор цеха ставит живые часы на паузу, чтобы партия не убегала без наблюдателя. */
+  const handleOpenShopReviewSafe = (atMinute?: number) => {
+    if (liveSessionId && clockRunningRef.current) {
+      clockRunningRef.current = false;
+      void simApi.pauseClock(liveSessionId).catch(() => {});
+    }
+    onOpenShopReview(atMinute);
   };
 
   const handleInspectOpenApi = async () => {
@@ -629,8 +650,8 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       return;
     }
 
-    if (office.shift >= office.horizonShifts) {
-      setApiStatusMsg('Сессия дошла до последней смены горизонта (12 смен).');
+    if (office.shift >= (office.horizonShifts ?? 12)) {
+      setApiStatusMsg(`Сессия дошла до последней смены горизонта (${office.horizonShifts ?? 12} смен).`);
       return;
     }
 
@@ -765,7 +786,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         onAdvanceShift={handleAdvanceShift}
         onRewind={handleRewind}
         onDeleteScenario={(id) => setScenarios((prev) => prev.filter((x) => x.id !== id))}
-        onOpenShopReview={onOpenShopReview}
+        onOpenShopReview={handleOpenShopReviewSafe}
         onOpenGallery={onOpenGallery}
       />
     );
@@ -796,7 +817,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
           </div>
           <div className="text-2xl font-mono font-bold tabular-nums text-slate-100 mt-1.5">
             Смена {office.shift + 1}{' '}
-            <span className="text-sm font-normal text-slate-500">/ {office.horizonShifts}</span>
+            <span className="text-sm font-normal text-slate-500">/ {office.horizonShifts ?? 12}</span>
           </div>
           <div className="text-[11px] font-mono tabular-nums text-slate-400 mt-1">
             Минута {office.minute} · шаг вперёд +720 мин
@@ -876,7 +897,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         </div>
         <button
           type="button"
-          onClick={() => onOpenShopReview(office.minute > 0 ? office.minute : undefined)}
+          onClick={() => handleOpenShopReviewSafe(office.minute > 0 ? office.minute : undefined)}
           className="px-3.5 py-1.5 text-xs font-mono font-semibold border border-cyan-400 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 transition-colors inline-flex items-center gap-1.5 shrink-0"
         >
           {decisionMadeThisShift ? 'Открыть разбор смены в цехе' : 'Перейти к разбору цеха'}
@@ -1184,7 +1205,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
                     key={`${j.at}-${idx}`}
                     className="flex items-start justify-between gap-2 text-slate-300 border-b border-slate-800/50 pb-1.5"
                   >
-                    <span>{j.summary}</span>
+                    <span>{j.summary ?? j.type ?? 'Решение кабинета'}</span>
                     <span className="text-slate-500 tabular-nums shrink-0">м.{j.at}</span>
                   </div>
                 ))

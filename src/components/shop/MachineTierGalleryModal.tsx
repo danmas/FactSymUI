@@ -206,10 +206,10 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
         <div className="px-5 py-4 border-b border-amber-800/45 bg-[#221D19] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-amber-50">
-              Галерея завода · Все участки и уровни (1 → 5)
+              Витрина завода · Все участки и Кабинет (Уровни 1 → 5)
             </h2>
             <p className="text-xs text-amber-200/70 mt-0.5">
-              35 изометрических миниатюр (все 6 участков цеха + кабинет директора, уровни 1–5) — примерьте любую эпоху в один клик
+              35 изометрических миниатюр (6 участков цеха + кабинет директора). Витрина меняет только внешний вид макета и не влияет на расчёт модели.
             </p>
           </div>
 
