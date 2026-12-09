@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
@@ -7,6 +7,7 @@ import {
   FileCode2,
   History,
   Package,
+  Pause,
   Play,
   RotateCcw,
   Server,
@@ -16,6 +17,8 @@ import {
 } from 'lucide-react';
 import { simApi } from '../../api/client';
 import type {
+  ClockState,
+  FilmOutcome,
   LoadedDataset,
   OfficeOffer,
   OfficeOrder,
@@ -27,6 +30,17 @@ import type {
 import type { MachineTier } from '../../utils/gameAssets';
 import { formatRubles } from '../../utils/visualTokens';
 import { GameDirectorDeskPresentation } from './GameDirectorDeskPresentation';
+
+/**
+ * Итог партии с нулями вместо null.
+ *
+ * Сервер отдаёт `outcome: null`, пока партия не завершена, и в живом ответе
+ * его может не быть вовсе. Плясать от null в каждом setOffice — способ
+ * уронить экран на первом же решении, поэтому нормализуем в одном месте.
+ */
+function outcomeOrZero(outcome: FilmOutcome | null | undefined): FilmOutcome {
+  return outcome ?? { balance: 0, onTime: 0, missed: 0, penalties: 0 };
+}
 
 interface DirectorOfficeViewProps {
   dataset: LoadedDataset;
@@ -204,6 +218,10 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   const [office, setOffice] = useState<OfficeState>(() => buildInitialOfflineOffice(dataset));
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [liveSessionId, setLiveSessionId] = useState<string | null>(null);
+  // Часы партии. Минуту в живом режиме пишет только сервер: локальный таймер
+  // и GET /clock вместе дают двух хозяев у одной минуты.
+  const [clock, setClock] = useState<ClockState | null>(null);
+  const [clockBusy, setClockBusy] = useState(false);
   const [apiBusy, setApiBusy] = useState(false);
   const [apiStatusMsg, setApiStatusMsg] = useState<string | null>(null);
   const [openApiInfo, setOpenApiInfo] = useState<{
@@ -220,6 +238,54 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   );
 
   // Live API (Variant A: relative /v1) handlers
+
+  /** Минута из ответа часов: shift*720 внутри смены уже неверен. */
+  const setMinuteFromClock = (next: ClockState) => {
+    setOffice((prev) => ({ ...prev, minute: next.minute, shift: next.currentShift }));
+  };
+
+  // Опрос часов: единственный источник минуты в живом режиме. Работает только
+  // при живой сессии — без неё времени не существует.
+  useEffect(() => {
+    if (!liveSessionId) return;
+    let cancelled = false;
+    const poll = async () => {
+      try {
+        const next = await simApi.getClock(liveSessionId);
+        if (cancelled) return;
+        setClock(next);
+        setMinuteFromClock(next);
+      } catch {
+        // Один пропущенный опрос не повод гасить экран: часы просто не
+        // обновятся, следующий тик попробует снова.
+      }
+    };
+    void poll();
+    const timer = window.setInterval(() => void poll(), 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [liveSessionId]);
+
+  /** Пуск и пауза: состояние берём из ответа сервера, а не из нажатия. */
+  const handleToggleClock = async () => {
+    if (!liveSessionId) return;
+    setClockBusy(true);
+    try {
+      const next = clock?.running
+        ? await simApi.pauseClock(liveSessionId)
+        : await simApi.startClock(liveSessionId);
+      setClock(next);
+      setMinuteFromClock(next);
+      setApiStatusMsg(next.running ? 'Часы партии идут.' : 'Часы партии стоят.');
+    } catch (err) {
+      setApiStatusMsg(err instanceof Error ? err.message : 'Ошибка часов партии');
+    } finally {
+      setClockBusy(false);
+    }
+  };
+
   const handleInspectOpenApi = async () => {
     setApiBusy(true);
     setApiStatusMsg(null);
@@ -255,8 +321,23 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       });
       const liveOffice = await simApi.getOffice(created.id);
       setLiveSessionId(created.id);
-      setOffice({ ...liveOffice, minute: created.currentShift * 720, horizonShifts: created.horizonShifts });
-      setApiStatusMsg(`Живая сессия ${created.id} создана через /v1/sessions.`);
+      setOffice({ ...liveOffice, horizonShifts: created.horizonShifts });
+      // Время ведёт сервер: пускаем часы и берём минуту из их ответа, а не
+      // считаем shift * 720 — внутри смены эти числа расходятся.
+      try {
+        const started = await simApi.startClock(created.id);
+        setClock(started);
+        setMinuteFromClock(started);
+      } catch (clockErr) {
+        setClock(null);
+        setApiStatusMsg(
+          clockErr instanceof Error
+            ? `Сессия создана, но часы не пустились: ${clockErr.message}`
+            : 'Сессия создана, но часы не пустились.'
+        );
+        return;
+      }
+      setApiStatusMsg(`Живая сессия ${created.id} создана, часы партии идут.`);
     } catch (err) {
       setApiStatusMsg(
         err instanceof Error
@@ -449,7 +530,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         money: { ...prev.money, balance: nextBalance, expense: nextExpense },
         orders: nextOrders,
         areas: nextAreas,
-        outcome: { ...prev.outcome, balance: nextBalance },
+        outcome: { ...outcomeOrZero(prev.outcome), balance: nextBalance },
         journal: [
           {
             at: prev.minute,
@@ -469,7 +550,10 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       setApiBusy(true);
       try {
         const nextOffice = await simApi.postOfficeDecision(liveSessionId, {
-          type: 'purchase',
+          // Контракт сервера: покупка станка — `buy` с участком, а не
+          // `purchase` с типом. На `purchase` сервер отвечает 400.
+          type: 'buy',
+          areaId: item.areaId,
           typeId: item.typeId,
           at: office.minute,
         });
@@ -507,7 +591,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
             ? { ...a, machinesCount: a.machinesCount + 1, loadPct: Math.round(a.loadPct * 0.72) }
             : a
         ),
-        outcome: { ...prev.outcome, balance: nextBalance },
+        outcome: { ...outcomeOrZero(prev.outcome), balance: nextBalance },
         journal: [
           {
             at: prev.minute,
@@ -593,9 +677,9 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         orders: nextOrders,
         areas: prev.areas.map((a) => ({ ...a, loadPct: Math.max(0, a.loadPct - 18) })),
         outcome: {
-          ...prev.outcome,
+          ...outcomeOrZero(prev.outcome),
           balance: nextBalance,
-          onTime: prev.outcome.onTime + onTimeInc,
+          onTime: outcomeOrZero(prev.outcome).onTime + onTimeInc,
         },
         journal: [
           {
@@ -640,7 +724,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       dropped: office.journal.length,
       kept: 0,
       orders: office.orders.length,
-      outcome: { ...office.outcome },
+      outcome: { ...outcomeOrZero(office.outcome) },
     };
     setScenarios((prev) => [sc, ...prev].slice(0, 20));
     setOffice(buildInitialOfflineOffice(dataset));
@@ -663,6 +747,9 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         partTypeNames={partTypeNames}
         allTypeIds={allTypeIds}
         liveSessionId={liveSessionId}
+        clock={clock}
+        clockBusy={clockBusy}
+        onToggleClock={handleToggleClock}
         apiBusy={apiBusy}
         apiStatusMsg={apiStatusMsg}
         openApiInfo={openApiInfo}
@@ -744,6 +831,20 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-2">
+            {/* В живой партии время двигают часы, а не кнопка: на advance
+                сервер отвечает 409 «Партия идёт: время двигается само». */}
+            {liveSessionId ? (
+              <button
+                type="button"
+                data-testid="party-clock-toggle"
+                disabled={apiBusy || clockBusy}
+                onClick={handleToggleClock}
+                className="flex-1 px-3 py-2 text-xs font-mono font-semibold bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                {clock?.running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {clock?.running ? 'Пауза партии' : 'Пуск часов'}
+              </button>
+            ) : (
             <button
               type="button"
               disabled={apiBusy}
@@ -752,6 +853,7 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
             >
               <FastForward className="w-3.5 h-3.5" /> Следующая смена (+720м)
             </button>
+            )}
             <button
               type="button"
               disabled={apiBusy}

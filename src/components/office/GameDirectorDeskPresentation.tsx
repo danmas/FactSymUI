@@ -9,6 +9,7 @@ import {
   History,
   Images,
   Package,
+  Pause,
   Play,
   RotateCcw,
   Server,
@@ -17,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type {
+  ClockState,
   OfficeOffer,
   OfficeOrder,
   OfficePurchaseItem,
@@ -42,6 +44,9 @@ interface GameDirectorDeskPresentationProps {
   partTypeNames: Map<string, string>;
   allTypeIds: string[];
   liveSessionId: string | null;
+  clock: ClockState | null;
+  clockBusy: boolean;
+  onToggleClock: () => void;
   apiBusy: boolean;
   apiStatusMsg: string | null;
   openApiInfo: { version: string; pathCount: number; paths: string[] } | null;
@@ -69,6 +74,9 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
   partTypeNames,
   allTypeIds,
   liveSessionId,
+  clock,
+  clockBusy,
+  onToggleClock,
   apiBusy,
   apiStatusMsg,
   openApiInfo,
@@ -242,6 +250,28 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
           {/* Primary Shift Advance & Rewind Controls */}
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">
+              {/* В живой партии время двигают только часы: сервер отвечает
+                  на advance «Партия идёт: время двигается само». Поэтому в
+                  живом режиме кнопка шага смены уступает место паузе часов. */}
+              {liveSessionId ? (
+                <button
+                  type="button"
+                  data-testid="party-clock-toggle"
+                  disabled={apiBusy || clockBusy}
+                  onClick={onToggleClock}
+                  className={`flex-1 px-4 py-2.5 rounded-lg text-xs font-mono font-bold active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer ${
+                    clock?.running
+                      ? 'bg-amber-400 text-[#1A1510] hover:bg-amber-300'
+                      : 'bg-[#171310] border border-amber-700/60 text-amber-200 hover:border-amber-400'
+                  }`}
+                >
+                  {clock?.running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                  {clock?.running ? 'Пауза партии' : 'Пуск часов'}
+                  {clock?.running ? (
+                    <span className="w-2 h-2 rounded-full bg-[#1A1510] animate-pulse" aria-hidden />
+                  ) : null}
+                </button>
+              ) : (
               <button
                 type="button"
                 disabled={apiBusy}
@@ -254,6 +284,7 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
                 <FastForward className="w-4 h-4" />
                 Закрыть смену (+720 мин)
               </button>
+              )}
               <button
                 type="button"
                 disabled={apiBusy}

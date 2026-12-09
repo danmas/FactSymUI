@@ -312,6 +312,20 @@ export interface OfficeAreaLoad {
   queuedPieces?: number;
 }
 
+/**
+ * Состояние часов партии — ответ `GET /sessions/:id/clock`.
+ *
+ * `running` здесь единственная правда о том, идёт ли время: экран не должен
+ * зажигать «идёт» по нажатию кнопки, пока сервер не подтвердил.
+ */
+export interface ClockState {
+  running: boolean;
+  minute: number;
+  currentShift: number;
+  horizonShifts: number;
+  minutesPerSecond: number;
+}
+
 export interface OfficeState {
   apiVersion: string;
   layer?: string;
@@ -333,7 +347,12 @@ export interface OfficeState {
   purchases: OfficePurchaseItem[];
   orders: OfficeOrder[];
   areas: OfficeAreaLoad[];
-  outcome: FilmOutcome;
+  /**
+   * Итог партии. Сервер отдаёт `null`, пока партия не завершена: считать
+   * итог заранее — значит объявить результат до решений руководителя.
+   * Читать только через проверку на `null`.
+   */
+  outcome: FilmOutcome | null;
   journal: Array<{
     at: number;
     shift: number;

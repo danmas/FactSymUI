@@ -1,5 +1,6 @@
 import type {
   Area,
+  ClockState,
   FilmData,
   LoadedDataset,
   MachineType,
@@ -288,13 +289,38 @@ export class SimApiClient {
     body:
       | { type: 'take'; offerId: string; term: 'short' | 'mid' | 'long'; at: number }
       | { type: 'reject'; offerId: string; at: number }
-      | { type: 'purchase'; typeId: string; at: number }
+      | { type: 'buy'; areaId: string; typeId: string; at: number }
       | { type: 'launch'; orderId: string; at: number }
   ): Promise<OfficeState> {
     return this.requestJson(`/sessions/${encodeURIComponent(sessionId)}/office`, {
       method: 'POST',
       body: JSON.stringify(body),
     });
+  }
+
+  /**
+   * Часы партии: единственный источник минуты в живом режиме.
+   *
+   * Пока часы идут, сервер сам двигает время, и `advance` отвечает 409
+   * «Партия идёт: время двигается само». Минуту читает `getClock`, а не
+   * локальный таймер: две каденции дают расхождение картины.
+   */
+  async startClock(sessionId: string): Promise<ClockState> {
+    return this.requestJson(`/sessions/${encodeURIComponent(sessionId)}/start`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  }
+
+  async pauseClock(sessionId: string): Promise<ClockState> {
+    return this.requestJson(`/sessions/${encodeURIComponent(sessionId)}/pause`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  }
+
+  async getClock(sessionId: string): Promise<ClockState> {
+    return this.requestJson(`/sessions/${encodeURIComponent(sessionId)}/clock`);
   }
 
   async postPriorityDecision(

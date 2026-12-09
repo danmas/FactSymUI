@@ -889,10 +889,10 @@ export function getDirectorMoodQuip(office: OfficeState): {
       moodColor: 'text-emerald-300',
     };
   }
-  if (office.outcome.onTime >= 2) {
+  if ((office.outcome?.onTime ?? 0) >= 2) {
     return {
       title: 'Завод-красавец!',
-      quote: `Уже ${office.outcome.onTime} заказов сдано в срок! Кактус на окне даже зацвёл от гордости.`,
+      quote: `Уже ${office.outcome?.onTime ?? 0} заказов сдано в срок! Кактус на окне даже зацвёл от гордости.`,
       moodColor: 'text-emerald-300',
     };
   }
