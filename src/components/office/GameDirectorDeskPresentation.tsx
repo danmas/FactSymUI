@@ -47,6 +47,12 @@ interface GameDirectorDeskPresentationProps {
   clock: ClockState | null;
   clockBusy: boolean;
   onToggleClock: () => void;
+  /** Смена темпа живой партии. В автономном режиме не передаётся. */
+  onSetPace?: (timeScale: number) => void;
+  /** Занятость смены темпа: отдельно от часов, чтобы пауза оставалась доступной. */
+  paceBusy?: boolean;
+  /** Отказ смены темпа: показываем рядом с кнопками, а не в общем статусе. */
+  paceNotice?: string | null;
   apiBusy: boolean;
   apiStatusMsg: string | null;
   openApiInfo: { version: string; pathCount: number; paths: string[] } | null;
@@ -77,6 +83,9 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
   clock,
   clockBusy,
   onToggleClock,
+  onSetPace,
+  paceBusy = false,
+  paceNotice = null,
   apiBusy,
   apiStatusMsg,
   openApiInfo,
@@ -301,6 +310,45 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
                 <RotateCcw className="w-4 h-4" />
               </button>
             </div>
+
+            {/* Темп живой партии. Партия на 60× проскакивает спокойные участки,
+                и руководитель сбавляет темп, когда в цехе копится очередь.
+                Смена темпа не останавливает время и не сбрасывает минуту. */}
+            {liveSessionId && onSetPace ? (
+              <div className="flex items-center gap-1.5" data-testid="party-pace-row">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-amber-200/60 mr-0.5">
+                  Темп
+                </span>
+                {[
+                  { scale: 1, label: '1×', hint: 'смена за час' },
+                  { scale: 6, label: '6×', hint: 'смена за 10 минут' },
+                  { scale: 24, label: '24×', hint: 'смена за 2,5 минуты' },
+                  { scale: 60, label: '60×', hint: 'смена за минуту' },
+                ].map((item) => {
+                  const active = (clock?.timeScale ?? 1) === item.scale;
+                  return (
+                    <button
+                      key={item.scale}
+                      type="button"
+                      data-testid={`party-pace-${item.scale}`}
+                      disabled={clockBusy || paceBusy}
+                      onClick={() => onSetPace(item.scale)}
+                      title={`Темп ${item.label}: ${item.hint}`}
+                      className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-amber-400 text-[#1A1510]'
+                          : 'bg-[#171310] border border-amber-700/60 text-amber-200/70 hover:border-amber-400 hover:text-amber-100'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+                {paceNotice ? (
+                  <span className="text-[10px] font-mono text-rose-300 ml-1">{paceNotice}</span>
+                ) : null}
+              </div>
+            ) : null}
 
             {/* Post-Decision Shopfloor Diorama Walkdown CTA */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-900/40">

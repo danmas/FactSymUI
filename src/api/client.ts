@@ -323,6 +323,19 @@ export class SimApiClient {
     return this.requestJson(`/sessions/${encodeURIComponent(sessionId)}/clock`);
   }
 
+  /**
+   * Сменить темп живой партии, не останавливая её.
+   *
+   * Прожитые минуты сервер сохраняет сам: темп меняет скорость будущего
+   * времени, а не пересчитывает прошлое. Экран лишь обновляет часы из ответа.
+   */
+  async setPace(sessionId: string, timeScale: number): Promise<ClockState> {
+    return this.requestJson(`/sessions/${encodeURIComponent(sessionId)}/pace`, {
+      method: 'POST',
+      body: JSON.stringify({ timeScale }),
+    });
+  }
+
   async postPriorityDecision(
     sessionId: string,
     body: { type: 'priority'; batchId: string; rank: number | null; at: number }

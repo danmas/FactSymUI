@@ -222,6 +222,13 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   // и GET /clock вместе дают двух хозяев у одной минуты.
   const [clock, setClock] = useState<ClockState | null>(null);
   const [clockBusy, setClockBusy] = useState(false);
+  /**
+   * Смена темпа. Отдельный флаг занятости: темп меняется на живой партии, и
+   * блокировать заодно паузу значило бы мешать остановить время именно тогда,
+   * когда оно понеслось слишком быстро.
+   */
+  const [paceBusy, setPaceBusy] = useState(false);
+  const [paceNotice, setPaceNotice] = useState<string | null>(null);
   // Реф, чтобы ставить партию на паузу при уходе без добавления clock в зависимости эффекта.
   const clockRunningRef = useRef(false);
   clockRunningRef.current = Boolean(clock?.running);
@@ -295,6 +302,29 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       setApiStatusMsg(err instanceof Error ? err.message : 'Ошибка часов партии');
     } finally {
       setClockBusy(false);
+    }
+  };
+
+  /**
+   * Сменить темп живой партии.
+   *
+   * Темп применяем по ответу сервера, а не по нажатию: если запрос не дошёл,
+   * подсветка не должна показывать ускорение, которого нет.
+   */
+  const handleSetPace = async (scale: number) => {
+    if (!liveSessionId || paceBusy) return;
+    setPaceBusy(true);
+    setPaceNotice(null);
+    try {
+      const next = await simApi.setPace(liveSessionId, scale);
+      clockRunningRef.current = next.running;
+      setClock(next);
+      setMinuteFromClock(next);
+      setApiStatusMsg(`Темп партии: ${next.timeScale}×.`);
+    } catch (err) {
+      setPaceNotice(err instanceof Error ? err.message : 'Темп не сменился');
+    } finally {
+      setPaceBusy(false);
     }
   };
 
@@ -771,6 +801,9 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         clock={clock}
         clockBusy={clockBusy}
         onToggleClock={handleToggleClock}
+        onSetPace={handleSetPace}
+        paceBusy={paceBusy}
+        paceNotice={paceNotice}
         apiBusy={apiBusy}
         apiStatusMsg={apiStatusMsg}
         openApiInfo={openApiInfo}
