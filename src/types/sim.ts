@@ -323,7 +323,12 @@ export interface ClockState {
   minute: number;
   currentShift: number;
   horizonShifts: number;
+  /** Фактическая скорость живых часов партии (мин модели / с, равна 0.2 * timeScale) */
   minutesPerSecond: number;
+  /** Опциональный явный синоним скорости живых часов (отделён от replayMinutesPerSecond прокрутки записи) */
+  liveMinutesPerSecond?: number;
+  /** Множитель темпа живой партии (1 | 6 | 24 | 60) */
+  timeScale?: number;
 }
 
 export interface OfficeState {

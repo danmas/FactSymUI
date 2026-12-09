@@ -5,15 +5,16 @@ import { formatMinuteLabel } from '../../engine/replayEngine';
 
 export interface SpeedPreset {
   label: string;
-  minutesPerSecond: number;
+  /** Скорость прокрутки записанного trace/film (минут модели в секунду), не связана с timeScale живой сессии */
+  replayMinutesPerSecond: number;
 }
 
 export const SPEED_PRESETS: SpeedPreset[] = [
-  { label: '0.2м/с (реал)', minutesPerSecond: 0.2 },
-  { label: '15×', minutesPerSecond: 15 },
-  { label: '60×', minutesPerSecond: 60 },
-  { label: '240×', minutesPerSecond: 240 },
-  { label: '600×', minutesPerSecond: 600 },
+  { label: '0.2м/с (реал)', replayMinutesPerSecond: 0.2 },
+  { label: '15м/с', replayMinutesPerSecond: 15 },
+  { label: '60м/с', replayMinutesPerSecond: 60 },
+  { label: '240м/с', replayMinutesPerSecond: 240 },
+  { label: '600м/с', replayMinutesPerSecond: 600 },
 ];
 
 interface PlaybackBarProps {
@@ -92,17 +93,20 @@ export const PlaybackBar: React.FC<PlaybackBarProps> = ({
             </span>
           </div>
 
-          {/* Speed Presets */}
-          <div className="flex items-center border border-slate-800 bg-[#07090F]">
+          {/* Replay Scrubber Speed Presets (independent of live session clock timeScale) */}
+          <div
+            className="flex items-center border border-slate-800 bg-[#07090F]"
+            title="Скорость прокрутки записи цеха (минут модели в секунду, не влияет на живые часы партии)"
+          >
             {SPEED_PRESETS.map((sp, idx) => (
               <button
                 key={sp.label}
                 type="button"
-                onClick={() => onChangeSpeed(sp.minutesPerSecond)}
+                onClick={() => onChangeSpeed(sp.replayMinutesPerSecond)}
                 className={`px-2 py-1 text-[10px] font-mono leading-none transition-colors ${
                   idx > 0 ? 'border-l border-slate-800' : ''
                 } ${
-                  speedMinutesPerSec === sp.minutesPerSecond
+                  speedMinutesPerSec === sp.replayMinutesPerSecond
                     ? 'bg-cyan-500/20 text-cyan-300'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
