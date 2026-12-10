@@ -397,7 +397,10 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
         seed: 42,
         level: 'clean',
         overlay: 'incoming',
-        endless: false,
+        endless: true,
+        // Уровни участков, накладные и цена от уровня кабинета. Без флага
+        // партия играла без прогрессии, хотя механика в движке есть.
+        progressionMode: true,
       });
       const liveOffice = await simApi.getOffice(created.id);
       setLiveSessionId(created.id);

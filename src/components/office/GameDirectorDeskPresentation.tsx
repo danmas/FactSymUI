@@ -639,7 +639,14 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
               <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300">
                 Сводка мастера по участкам (%)
               </h2>
-              <span className="text-[10px] font-mono text-slate-500">очереди скрыты</span>
+              <span className="text-[10px] font-mono text-slate-500">
+                {office.officeLevel !== undefined && `кабинет Ур.${office.officeLevel} · `}
+                {office.overheadOn
+                  ? office.overheadDebt
+                    ? `долг накладных: ${Math.round(office.overheadDebt).toLocaleString('ru-RU')} ₽`
+                    : 'накладные за смену'
+                  : 'очереди скрыты'}
+              </span>
             </div>
             <div className="p-3.5 grid grid-cols-2 gap-2.5">
               {office.areas.map((a) => (
@@ -648,7 +655,12 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
                   className="rounded-lg border border-slate-800 bg-[#070A12] px-3 py-2 font-mono"
                 >
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-200 truncate">{a.areaName}</span>
+                    <span className="text-slate-200 truncate">
+                      {a.areaName}
+                      {a.level !== undefined && (
+                        <span className="text-[10px] text-violet-300 ml-1.5">Ур.{a.level}</span>
+                      )}
+                    </span>
                     <span
                       className={`font-bold tabular-nums ${
                         a.loadPct >= 80

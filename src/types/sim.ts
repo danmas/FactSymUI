@@ -310,6 +310,8 @@ export interface OfficeAreaLoad {
   loadPct: number;
   machinesCount: number;
   queuedPieces?: number;
+  /** Уровень участка от 1 до 5. При выключенной прогрессии сервер отдаёт 1. */
+  level?: number;
 }
 
 /**
@@ -363,6 +365,12 @@ export interface OfficeState {
   purchases: OfficePurchaseItem[];
   orders: OfficeOrder[];
   areas: OfficeAreaLoad[];
+  /** Уровень кабинета директора от 1 до 5. */
+  officeLevel?: number;
+  /** Включены ли накладные расходы. */
+  overheadOn?: boolean;
+  /** Неоплаченные накладные: из-за них оплата приходит не полностью. */
+  overheadDebt?: number;
   /**
    * Итог партии. Сервер отдаёт `null`, пока партия не завершена: считать
    * итог заранее — значит объявить результат до решений руководителя.
