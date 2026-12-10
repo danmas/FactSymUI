@@ -341,7 +341,18 @@ export interface OfficeState {
     capacity: number;
     stored: number;
     filled: number;
-    orders: Array<string | { orderId: string; pickupAt?: number; pieces?: number }>;
+    orders: Array<
+      | string
+      | {
+          orderId: string;
+          pickupAt?: number;
+          pieces?: number;
+          /** Через сколько минут заказчик заберёт партию. */
+          waiting?: number;
+          /** Сколько придёт в кассу при заборе. */
+          payment?: number;
+        }
+    >;
   };
   money: {
     balance: number;

@@ -260,7 +260,12 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
   useEffect(() => {
     if (!liveSessionId) return;
     let cancelled = false;
+    // Каждый второй опрос тянем и офис: часы двигают минуту, но склад, касса и
+    // ожидание оплаты живут в теле офиса. Одни часы оставляли склад на старой
+    // картинке — партии уезжали и оплачивались, а экран показывал ноль.
+    let tick = 0;
     const poll = async () => {
+      tick += 1;
       try {
         const next = await simApi.getClock(liveSessionId);
         if (cancelled) return;
@@ -270,6 +275,19 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({
       } catch {
         // Один пропущенный опрос не повод гасить экран: часы просто не
         // обновятся, следующий тик попробует снова.
+      }
+      if (tick % 2 !== 0) {
+        return;
+      }
+      try {
+        const fresh = await simApi.getOffice(liveSessionId);
+        if (cancelled) return;
+        // Горизонт партии — свойство сессии на экране, в теле офиса его нет:
+        // заменяя состояние целиком, экран терял бы выбранную длину партии.
+        setOffice((prev) => ({ ...fresh, horizonShifts: prev.horizonShifts }));
+      } catch {
+        // Тело офиса не пришло: минуту всё равно ведут часы, повторим на
+        // следующем тике.
       }
     };
     void poll();

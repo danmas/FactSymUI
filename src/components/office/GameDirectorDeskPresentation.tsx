@@ -108,6 +108,11 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
   const mood = getDirectorMoodQuip(office);
   const officeAsset = resolveTieredMachineAsset('office', officeTier);
   const officeHeroImg = officeAsset?.image ?? GAME_IMAGES.directorOffice;
+  /** Заказы, которые собраны и ждут приезда заказчика: где именно деньги. */
+  const waitingRows = (office.warehouse.orders ?? []).filter(
+    (row): row is Exclude<typeof row, string> => typeof row !== 'string' && (row.waiting ?? 0) > 0,
+  );
+  const waitingTotal = waitingRows.reduce((sum, row) => sum + (row.payment ?? 0), 0);
 
   const triggerStampFeedback = (label: string) => {
     setLastStampedText(label);
@@ -259,6 +264,35 @@ export const GameDirectorDeskPresentation: React.FC<GameDirectorDeskPresentation
               <div className="text-[9px] font-mono tabular-nums text-emerald-300/80 mt-0.5">
                 заполнен {office.warehouse.filled}%
               </div>
+              {/* Ожидание оплаты: собрано, но деньги придут с приездом заказчика.
+                  Без этих строк склад показывал «занято» и молчал о том, где
+                  деньги, — касса стояла, и это выглядело поломкой. */}
+              {waitingRows.length > 0 ? (
+                <div className="mt-1.5 border-t border-amber-900/50 pt-1.5 space-y-0.5">
+                  {waitingRows.slice(0, 3).map((row) => (
+                    <div
+                      key={row.orderId}
+                      className="flex items-baseline justify-between gap-1 text-[9px] font-mono tabular-nums"
+                    >
+                      <span className="text-amber-200/70 truncate">{row.orderId}</span>
+                      <span className="text-amber-200/60 whitespace-nowrap">
+                        {row.pieces ?? 0} шт · {row.waiting}м
+                      </span>
+                      <span className="text-emerald-300 font-bold whitespace-nowrap">
+                        +{(row.payment ?? 0).toLocaleString('ru-RU')}
+                      </span>
+                    </div>
+                  ))}
+                  {waitingRows.length > 3 ? (
+                    <div className="text-[9px] font-mono text-amber-200/40">
+                      и ещё {waitingRows.length - 3}
+                    </div>
+                  ) : null}
+                  <div className="text-[9px] font-mono text-emerald-300/90 font-bold">
+                    ждёт оплаты: +{waitingTotal.toLocaleString('ru-RU')} ₽
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
 
