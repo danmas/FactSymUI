@@ -29,6 +29,7 @@ import isoQcLvl2Img from '../assets/images/iso_qc_lvl2_1796723055591.jpg';
 import isoQcLvl4Img from '../assets/images/iso_qc_lvl4_1796723057817.jpg';
 import isoQcLvl5Img from '../assets/images/iso_qc_lvl5_1796713159742.jpg';
 import isoQcImg from '../assets/images/iso_qc_inspector_1796660381879.jpg';
+import isoQcDeskImg from '../assets/images/iso_qc_lvl3_desk_new.jpg';
 import isoTestLvl1Img from '../assets/images/iso_test_lvl1_new.jpg';
 import isoTestLvl2Img from '../assets/images/iso_test_lvl2_new.jpg';
 import isoTestLvl3Img from '../assets/images/iso_test_lvl3_new.jpg';
@@ -401,12 +402,12 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       {
         lineId: 'test',
         tier: 3,
-        name: 'Стенд «Контролёр-3»',
+        name: 'Стенд «Пресс-3»',
         tierLabel: 'Уровень 3 · Флагман',
-        eraLabel: 'Приборный стенд и инспектор',
+        eraLabel: 'Гидропресс и осциллограф',
         description:
-          'Классический испытательный стенд с цифровыми дисплеями, датчиками давления и придирчивым инспектором.',
-        humorNote: 'Найдёт отклонение в три микрона даже с закрытыми глазами.',
+          'Испытательный угол с мощным гидравлическим прессом, манометрами и осциллографом. Деталь проверяется под нагрузкой.',
+        humorNote: 'Пресс гудит так, что в ОТК слышно, что партия уже на подходе.',
         image: isoTestLvl3Img,
         fileName: 'iso_test_lvl3_new.jpg',
       },
@@ -470,14 +471,14 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
       {
         lineId: 'qc',
         tier: 3,
-        name: 'Стенд «Осциллограф-3»',
+        name: 'Стол ОТК «Штамп-3»',
         tierLabel: 'Уровень 3 · Флагман',
-        eraLabel: 'Приборный стенд и контролёр',
+        eraLabel: 'Приёмка: лупа, журнал и красная печать',
         description:
-          'Классический испытательный стенд с осциллографом, датчиками давления и придирчивым инспектором ОТК.',
-        humorNote: 'Найдёт царапину в три микрона даже в полной темноте.',
-        image: isoQcImg,
-        fileName: 'iso_qc_inspector_1796660381879.jpg',
+          'Стол окончательного контроля с лупой на кронштейне, журналом приёмки, штангенциркулем и красным штампом «ГОДЕН».',
+        humorNote: 'Штамп ставится так громко, что в соседнем цехе думают, что это пресс.',
+        image: isoQcDeskImg,
+        fileName: 'iso_qc_lvl3_desk_new.jpg',
       },
       {
         lineId: 'qc',
@@ -679,7 +680,7 @@ export const GAME_IMAGES = {
   qc: isoQcImg,
   qcLvl1: isoQcLvl1Img,
   qcLvl2: isoQcLvl2Img,
-  qcLvl3: isoQcImg,
+  qcLvl3: isoQcDeskImg,
   qcLvl4: isoQcLvl4Img,
   qcLvl5: isoQcLvl5Img,
   warehouse: isoWarehouseImg,
@@ -799,7 +800,7 @@ export function getAreaDioramaVisual(
     const asset = resolveTieredMachineAsset('qc', tiers.qc);
     const resolvedTier = asset?.tier ?? tiers.qc;
     return {
-      image: asset?.image ?? isoQcImg,
+      image: asset?.image ?? isoQcDeskImg,
       objectPosition: resolvedTier === 3 ? '76% 45%' : 'center 52%',
       nickName: `ОТК · Ур.${resolvedTier}`,
       accentHex: '#a78bfa',
