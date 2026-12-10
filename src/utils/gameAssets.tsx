@@ -29,6 +29,11 @@ import isoQcLvl2Img from '../assets/images/iso_qc_lvl2_1796723055591.jpg';
 import isoQcLvl4Img from '../assets/images/iso_qc_lvl4_1796723057817.jpg';
 import isoQcLvl5Img from '../assets/images/iso_qc_lvl5_1796713159742.jpg';
 import isoQcImg from '../assets/images/iso_qc_inspector_1796660381879.jpg';
+import isoTestLvl1Img from '../assets/images/iso_test_lvl1_new.jpg';
+import isoTestLvl2Img from '../assets/images/iso_test_lvl2_new.jpg';
+import isoTestLvl3Img from '../assets/images/iso_test_lvl3_new.jpg';
+import isoTestLvl4Img from '../assets/images/iso_test_lvl4_new.jpg';
+import isoTestLvl5Img from '../assets/images/iso_test_lvl5_new.jpg';
 import isoWarehouseLvl1Img from '../assets/images/iso_warehouse_lvl1_1796713160814.jpg';
 import isoWarehouseLvl2Img from '../assets/images/iso_warehouse_lvl2_1796723057847.jpg';
 import isoWarehouseLvl4Img from '../assets/images/iso_warehouse_lvl4_1796723061330.jpg';
@@ -38,7 +43,7 @@ import type { AreaSnapshot } from '../engine/replayEngine';
 import type { OfficeState } from '../types/sim';
 
 export type MachineTier = 1 | 2 | 3 | 4 | 5;
-export type MachineLineId = 'lathe' | 'mill' | 'furnace' | 'bench' | 'qc' | 'warehouse' | 'office';
+export type MachineLineId = 'lathe' | 'mill' | 'furnace' | 'bench' | 'test' | 'qc' | 'warehouse' | 'office';
 
 export const ALL_MACHINE_TIERS: MachineTier[] = [1, 2, 3, 4, 5];
 
@@ -47,6 +52,7 @@ export interface MachineTierPreviewMap {
   mill: MachineTier;
   furnace: MachineTier;
   bench: MachineTier;
+  test: MachineTier;
   qc: MachineTier;
   warehouse: MachineTier;
   office: MachineTier;
@@ -57,6 +63,7 @@ export const DEFAULT_MACHINE_TIERS: MachineTierPreviewMap = {
   mill: 3,
   furnace: 3,
   bench: 3,
+  test: 3,
   qc: 3,
   warehouse: 3,
   office: 3,
@@ -361,10 +368,79 @@ export const MACHINE_TIER_CATALOG: MachineTierLine[] = [
     ],
   },
   {
-    lineId: 'qc',
+    lineId: 'test',
     category: 'support',
     areaId: 'area-test',
-    title: 'Испытательный стенд и ОТК',
+    title: 'Испытательный стенд',
+    subtitle: 'От ручного пресса и манометров до голографической камеры испытаний',
+    tiers: [
+      {
+        lineId: 'test',
+        tier: 1,
+        name: 'Стол испытаний «Пресс-1»',
+        tierLabel: 'Уровень 1 · Базовый',
+        eraLabel: 'Ручной пресс и манометры',
+        description:
+          'Деревянный стол с ручным гидравлическим прессом, двумя латунными манометрами, аналоговым мультиметром и тисками.',
+        humorNote: 'Стрелки дрожат так, что кажется, будто деталь дышит.',
+        image: isoTestLvl1Img,
+        fileName: 'iso_test_lvl1_new.jpg',
+      },
+      {
+        lineId: 'test',
+        tier: 2,
+        name: 'Угол «Осциллограф-2»',
+        tierLabel: 'Уровень 2 · Цеховой',
+        eraLabel: 'Гидропресс и ЭЛТ-осциллограф',
+        description:
+          'Цеховой угол с гидравлическим прессом, ламповым осциллографом, настенными манометрами и гранитной плитой.',
+        humorNote: 'Зелёная синусоида завораживает всех, кто проходит мимо.',
+        image: isoTestLvl2Img,
+        fileName: 'iso_test_lvl2_new.jpg',
+      },
+      {
+        lineId: 'test',
+        tier: 3,
+        name: 'Стенд «Контролёр-3»',
+        tierLabel: 'Уровень 3 · Флагман',
+        eraLabel: 'Приборный стенд и инспектор',
+        description:
+          'Классический испытательный стенд с цифровыми дисплеями, датчиками давления и придирчивым инспектором.',
+        humorNote: 'Найдёт отклонение в три микрона даже с закрытыми глазами.',
+        image: isoTestLvl3Img,
+        fileName: 'iso_test_lvl3_new.jpg',
+      },
+      {
+        lineId: 'test',
+        tier: 4,
+        name: 'КИМ «Микрон-4»',
+        tierLabel: 'Уровень 4 · Суперсовременный',
+        eraLabel: 'Координатная машина с лазером',
+        description:
+          'Высокоточная координатно-измерительная машина с лазерным щупом и оператором у голографического экрана.',
+        humorNote: 'Измеряет деталь быстрее, чем директор успевает спросить «ну как?».',
+        image: isoTestLvl4Img,
+        fileName: 'iso_test_lvl4_new.jpg',
+      },
+      {
+        lineId: 'test',
+        tier: 5,
+        name: 'Камера «Голо-5»',
+        tierLabel: 'Уровень 5 · Футуристический',
+        eraLabel: 'Голографическая испытательная камера',
+        description:
+          'Футуристическая камера с голографическим куполом, лазерным сканированием и панелями с осциллограммами.',
+        humorNote: 'Деталь внутри купола выглядит как экспонат в музее будущего.',
+        image: isoTestLvl5Img,
+        fileName: 'iso_test_lvl5_new.jpg',
+      },
+    ],
+  },
+  {
+    lineId: 'qc',
+    category: 'support',
+    areaId: 'area-final',
+    title: 'Окончательный контроль',
     subtitle: 'От весов с гирьками и красной печати до 3D-лазерной голографической метрологии',
     tiers: [
       {
@@ -594,6 +670,12 @@ export const GAME_IMAGES = {
   benchLvl3: isoBenchImg,
   benchLvl4: isoBenchLvl4Img,
   benchLvl5: isoBenchLvl5Img,
+  test: isoTestLvl3Img,
+  testLvl1: isoTestLvl1Img,
+  testLvl2: isoTestLvl2Img,
+  testLvl3: isoTestLvl3Img,
+  testLvl4: isoTestLvl4Img,
+  testLvl5: isoTestLvl5Img,
   qc: isoQcImg,
   qcLvl1: isoQcLvl1Img,
   qcLvl2: isoQcLvl2Img,
@@ -703,10 +785,10 @@ export function getAreaDioramaVisual(
     };
   }
   if (id.includes('test') || name.includes('испыт') || name.includes('стенд')) {
-    const asset = resolveTieredMachineAsset('qc', tiers.qc);
-    const resolvedTier = asset?.tier ?? tiers.qc;
+    const asset = resolveTieredMachineAsset('test', tiers.test);
+    const resolvedTier = asset?.tier ?? tiers.test;
     return {
-      image: asset?.image ?? isoQcImg,
+      image: asset?.image ?? isoTestLvl3Img,
       objectPosition: resolvedTier === 3 ? '28% 50%' : 'center 48%',
       nickName: `Стенд · Ур.${resolvedTier}`,
       accentHex: '#c084fc',
@@ -744,6 +826,7 @@ export function getMachinePurchaseImage(typeId: string, areaId: string): string 
   if (key.includes('mill') || key.includes('фрез')) return isoMillImg;
   if (key.includes('cnc') || key.includes('чпу') || key.includes('токар')) return isoCncImg;
   if (key.includes('bench') || key.includes('слесар')) return isoBenchImg;
+  if (key.includes('test') || key.includes('испыт') || key.includes('стенд')) return isoTestLvl3Img;
   return isoQcImg;
 }
 

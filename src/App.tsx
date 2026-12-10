@@ -103,6 +103,7 @@ export default function App() {
       mill: tier,
       furnace: tier,
       bench: tier,
+      test: tier,
       qc: tier,
       warehouse: tier,
       office: tier,

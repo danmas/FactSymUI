@@ -209,7 +209,7 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
               Витрина завода · Все участки и Кабинет (Уровни 1 → 5)
             </h2>
             <p className="text-xs text-amber-200/70 mt-0.5">
-              35 изометрических миниатюр (6 участков цеха + кабинет директора). Витрина меняет только внешний вид макета и не влияет на расчёт модели.
+              40 изометрических миниатюр (7 участков цеха + кабинет директора). Витрина меняет только внешний вид макета и не влияет на расчёт модели.
             </p>
           </div>
 
@@ -223,6 +223,7 @@ export const MachineTierGalleryModal: React.FC<MachineTierGalleryModalProps> = (
                   previewTiers.mill === t &&
                   previewTiers.furnace === t &&
                   previewTiers.bench === t &&
+                  previewTiers.test === t &&
                   previewTiers.qc === t &&
                   previewTiers.warehouse === t &&
                   previewTiers.office === t;
